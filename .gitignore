@@ -1,0 +1,28 @@
+# Gradle / Android
+.gradle/
+build/
+.kotlin/
+local.properties
+captures/
+*.hprof
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Keystore: nunca versionar
+*.jks
+*.keystore
+keystore.properties
+release-keystore.properties
+
+# Logs e artefatos de teste
+build_log.txt
+test_log.txt
+
+# Dumps brutos de geração do léxico: baixados de fontes públicas e grandes demais
+# para o git (o Tatoeba en passa de 100 MB). Os assets gerados em
+# app/src/main/assets/lexicon/ são versionados; para regerá-los, veja o cabeçalho
+# de tools/build-lexicon.ps1 (URLs e nomes locais esperados).
+tools/data-src/

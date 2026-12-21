@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Strings of the keyboard surface itself (keys, keys' accessibility descriptions, panels).
+    The management app uses strings_ui.xml and the emoji panel uses strings_emoji.xml, so the
+    three areas never collide.
+-->
+<resources>
+    <!-- accessibility descriptions of keys -->
+    <string name="key_desc_char">Tecla %1$s</string>
+    <string name="key_desc_shift">Maiúsculas</string>
+    <string name="key_desc_caps">Caps lock ativado</string>
+    <string name="key_desc_backspace">Apagar</string>
+    <string name="key_desc_enter">Enter</string>
+    <!-- Short labels shown on the enter key when it performs an editor action. -->
+    <string name="key_enter_search">Buscar</string>
+    <string name="key_enter_send">Enviar</string>
+    <string name="key_enter_done">OK</string>
+    <string name="key_enter_next">Próximo</string>
+    <string name="key_enter_go">Ir</string>
+    <string name="key_desc_space">Espaço</string>
+    <string name="key_desc_letters">Letras</string>
+    <string name="key_desc_symbols">Números e símbolos</string>
+    <string name="key_desc_more_symbols">Mais símbolos</string>
+    <string name="key_desc_numbers">Teclado numérico</string>
+    <string name="key_desc_cursor_left">Mover o cursor para a esquerda</string>
+    <string name="key_desc_cursor_right">Mover o cursor para a direita</string>
+    <string name="key_desc_emoji">Emojis</string>
+    <string name="key_desc_language">Trocar idioma</string>
+    <string name="key_desc_commands">Comandos</string>
+    <string name="key_desc_clipboard">Área de transferência</string>
+    <string name="key_desc_tools">Ferramentas</string>
+    <string name="key_desc_voice">Digitação por voz</string>
+    <string name="key_desc_undo">Desfazer correção</string>
+    <string name="key_desc_open_app">Abrir o aplicativo Expansor</string>
+    <string name="key_desc_settings">Configurações do Expansor</string>
+
+    <!-- space bar hint: the active language pair, as on the reference keyboard -->
+    <string name="space_hint_pt">português</string>
+    <string name="space_hint_en">english</string>
+    <string name="space_hint_pair_pt">PT · EN</string>
+    <string name="space_hint_pair_en">EN · PT</string>
+
+    <!-- suggestion strip -->
+    <string name="strip_expand_command">Expandir</string>
+    <string name="strip_undo_correction">Desfazer</string>
+    <string name="strip_keep_word">Manter</string>
+    <string name="strip_blur">Ocultar teclado</string>
+
+    <!-- panels -->
+    <string name="panel_emoji_title">Emojis</string>
+    <string name="panel_emoji_search">Pesquisar emoji</string>
+    <string name="panel_emoji_recents">Recentes</string>
+    <string name="panel_commands_title">Comandos</string>
+    <string name="panel_commands_search">Pesquisar comando</string>
+    <string name="panel_commands_empty">Nenhum comando cadastrado ainda</string>
+    <string name="panel_commands_manage">Gerenciar comandos</string>
+    <string name="panel_clipboard_title">Área de transferência</string>
+    <string name="panel_clipboard_empty">Nada copiado nesta sessão</string>
+    <string name="panel_clipboard_paste">Colar</string>
+    <string name="panel_clipboard_clear">Limpar</string>
+    <string name="panel_close">Voltar ao teclado</string>
+    <string name="panel_tools_title">Ferramentas</string>
+    <string name="panel_tools_settings">Configurações</string>
+    <string name="panel_tools_clipboard">Área de transferência</string>
+    <string name="panel_tools_voice">Voz</string>
+    <string name="panel_tools_emoji">Emojis</string>
+    <string name="panel_tools_commands">Comandos</string>
+    <!-- Shown when an expansion is refused because the field is a password/number/URI field. -->
+    <string name="toast_expansion_blocked">Este campo não aceita expansão de texto</string>
+    <string name="toast_emoji_disabled">Emojis estão desligados nas configurações</string>
+
+    <!-- variable form -->
+    <string name="variables_title">Preencher variáveis</string>
+    <string name="variables_preview">Pré-visualização</string>
+    <string name="variables_confirm">Inserir texto</string>
+    <string name="variables_cancel">Cancelar</string>
+    <string name="variables_previous">Anterior</string>
+    <string name="variables_next">Próximo</string>
+    <string name="variables_optional">(opcional)</string>
+
+    <!-- command confirmation -->
+    <string name="command_confirm_title">Expandir comando</string>
+    <string name="command_confirm_hint">Toque para substituir o comando pelo texto.</string>
+</resources>

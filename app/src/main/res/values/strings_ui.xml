@@ -1,0 +1,282 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Strings of the management application (pt-BR, the default locale).
+
+    The keyboard surface uses strings_keys.xml / strings_emoji.xml so the two areas never
+    collide. The English mirror lives in res/values-en/strings_ui.xml and must contain the
+    exact same key set.
+-->
+<resources>
+
+    <!-- ================================================================ comum -->
+    <string name="app_action_back">Voltar</string>
+    <string name="app_action_cancel">Cancelar</string>
+    <string name="app_action_save">Salvar</string>
+    <string name="app_action_delete">Excluir</string>
+    <string name="app_action_edit">Editar</string>
+    <string name="app_action_duplicate">Duplicar</string>
+    <string name="app_action_close">Fechar</string>
+    <string name="app_action_more">Mais opções</string>
+    <string name="app_action_search">Buscar</string>
+    <string name="app_action_add">Adicionar</string>
+    <string name="app_action_clear">Limpar</string>
+    <string name="app_action_skip">Pular</string>
+    <string name="app_action_next">Avançar</string>
+    <string name="app_action_previous">Voltar</string>
+    <string name="app_action_finish">Concluir</string>
+
+    <!-- ================================================================ início -->
+    <string name="app_home_title">Expansor</string>
+    <string name="app_home_subtitle">Seus textos prontos, no seu teclado</string>
+    <string name="app_home_status_title">Seu teclado</string>
+    <string name="app_home_status_installed">Instalado no aparelho</string>
+    <string name="app_home_status_enabled">Ativado nas configurações</string>
+    <string name="app_home_status_active">Teclado em uso</string>
+    <string name="app_home_status_yes">Sim</string>
+    <string name="app_home_status_no">Não</string>
+    <string name="app_home_status_unknown">Não verificado</string>
+    <string name="app_home_status_active_other">Em uso agora: %1$s</string>
+    <string name="app_home_status_active_none">Nenhum teclado em uso neste momento</string>
+    <string name="app_home_open_settings">Ativar nas configurações</string>
+    <string name="app_home_choose_keyboard">Escolher teclado</string>
+    <string name="app_home_all_good">Tudo pronto: o Expansor é o seu teclado.</string>
+    <string name="app_home_needs_enable">Falta ativar o Expansor nas configurações do Android.</string>
+    <string name="app_home_needs_select">O Expansor está ativado, mas outro teclado está em uso.</string>
+    <string name="app_home_needs_unknown">Não foi possível verificar o estado do teclado.</string>
+    <string name="app_home_counts">%1$d comandos · %2$d ativos · %3$d palavras</string>
+    <string name="app_home_entry_commands">Comandos</string>
+    <string name="app_home_entry_commands_desc">Crie e edite suas expansões</string>
+    <string name="app_home_entry_settings">Ajustes do teclado</string>
+    <string name="app_home_entry_settings_desc">Aparência, sugestões e feedback</string>
+    <string name="app_home_entry_backup">Backup</string>
+    <string name="app_home_entry_backup_desc">Exportar e importar seus dados</string>
+    <string name="app_home_entry_dictionary">Dicionário pessoal</string>
+    <string name="app_home_entry_dictionary_desc">Palavras que você ensinou ao teclado</string>
+    <string name="app_home_entry_onboarding">Como usar</string>
+    <string name="app_home_entry_onboarding_desc">Passo a passo de ativação e primeiro comando</string>
+    <string name="app_home_privacy">Nada sai do seu aparelho. O Expansor não tem permissão de internet.</string>
+
+    <!-- ================================================================ comandos -->
+    <string name="app_commands_title">Comandos</string>
+    <string name="app_commands_search_hint">Buscar por nome, gatilho ou texto</string>
+    <string name="app_commands_count">%1$d comandos · %2$d ativos</string>
+    <string name="app_commands_new">Novo comando</string>
+    <string name="app_commands_empty_title">Nenhum comando ainda</string>
+    <string name="app_commands_empty_message">Crie um comando para escrever textos longos com poucos toques.</string>
+    <string name="app_commands_empty_create">Criar primeiro comando</string>
+    <string name="app_commands_empty_search">Nenhum comando encontrado</string>
+    <string name="app_commands_empty_search_message">Tente outro termo de busca.</string>
+    <string name="app_commands_enable">Ativar comando</string>
+    <string name="app_commands_disable">Desativar comando</string>
+    <string name="app_commands_favorite_add">Marcar como favorito</string>
+    <string name="app_commands_favorite_remove">Remover dos favoritos</string>
+    <string name="app_commands_actions">Ações de %1$s</string>
+    <string name="app_commands_delete_title">Excluir comando?</string>
+    <string name="app_commands_delete_message">O comando %1$s será removido definitivamente.</string>
+    <string name="app_commands_delete_confirm">Excluir</string>
+    <string name="app_commands_deleted">Comando excluído</string>
+    <string name="app_commands_duplicated">Cópia criada</string>
+    <string name="app_commands_more_options">Mais opções de %1$s</string>
+
+    <!-- ================================================================ editor -->
+    <string name="app_edit_title_new">Novo comando</string>
+    <string name="app_edit_title_edit">Editar comando</string>
+    <string name="app_edit_name">Nome</string>
+    <string name="app_edit_name_hint">Ex.: Bom dia</string>
+    <string name="app_edit_trigger">Gatilho</string>
+    <string name="app_edit_trigger_hint">bomdia</string>
+    <string name="app_edit_trigger_help">Digite %1$s no teclado para expandir.</string>
+    <string name="app_edit_body">Texto que será inserido</string>
+    <string name="app_edit_body_hint">Olá! Bom dia.</string>
+    <string name="app_edit_variables">Inserir variável</string>
+    <string name="app_edit_variables_help">Toque para inserir no ponto do cursor.</string>
+    <string name="app_edit_variable_nome">Você preenche na hora</string>
+    <string name="app_edit_preview">Prévia</string>
+    <string name="app_edit_preview_caption">Simulação com a data e a hora de agora.</string>
+    <string name="app_edit_preview_empty">Escreva o texto para ver a prévia.</string>
+    <string name="app_edit_test">Testar</string>
+    <string name="app_edit_test_title">Resultado do teste</string>
+    <string name="app_edit_test_note">Este é apenas um exemplo: nada é enviado a nenhum aplicativo.</string>
+    <string name="app_edit_options">Opções</string>
+    <string name="app_edit_enabled">Comando ativo</string>
+    <string name="app_edit_enabled_desc">Desligado, o comando continua salvo mas não expande.</string>
+    <string name="app_edit_favorite">Favorito</string>
+    <string name="app_edit_favorite_desc">Aparece primeiro na lista e nas sugestões.</string>
+    <string name="app_edit_confirm">Pedir confirmação antes de expandir</string>
+    <string name="app_edit_confirm_desc">Mostra um cartão para você confirmar o texto.</string>
+    <string name="app_edit_save">Salvar comando</string>
+    <string name="app_edit_error_name">Informe um nome para o comando.</string>
+    <string name="app_edit_error_body">Escreva o texto que o comando deve inserir.</string>
+    <string name="app_edit_saved">Comando salvo</string>
+    <string name="app_edit_test_needs_body">Escreva o texto do comando primeiro.</string>
+    <string name="app_edit_trigger_error_empty">Digite o comando que você vai escrever no teclado.</string>
+    <string name="app_edit_trigger_error_spaces">O comando não pode ter espaços.</string>
+    <string name="app_edit_trigger_error_chars">Use apenas letras sem acento, números, hífen e sublinhado.</string>
+    <string name="app_edit_trigger_error_long">O comando pode ter no máximo %1$d caracteres.</string>
+    <string name="app_edit_trigger_error_duplicate">Já existe um comando com esse nome.</string>
+    <string name="app_edit_trigger_error_prefix">Digite algo depois do prefixo.</string>
+
+    <!-- ================================================================ ajustes -->
+    <string name="app_settings_title">Ajustes</string>
+    <string name="app_settings_section_appearance">Aparência</string>
+    <string name="app_settings_section_feedback">Feedback ao digitar</string>
+    <string name="app_settings_section_typing">Gestos e digitação</string>
+    <string name="app_settings_section_language">Idioma e sugestões</string>
+    <string name="app_settings_section_commands">Comandos</string>
+    <string name="app_settings_section_panels">Teclas e painéis extras</string>
+    <string name="app_settings_theme">Tema</string>
+    <string name="app_settings_theme_desc">Claro, escuro ou seguindo o sistema.</string>
+    <string name="app_settings_theme_system">Sistema</string>
+    <string name="app_settings_theme_light">Claro</string>
+    <string name="app_settings_theme_dark">Escuro</string>
+    <string name="app_settings_accent">Cor de destaque</string>
+    <string name="app_settings_accent_desc">Usada nas teclas de ação e nos destaques.</string>
+    <string name="app_settings_height">Altura do teclado</string>
+    <string name="app_settings_height_desc">%1$s · %2$d dp incluindo a faixa de sugestões.</string>
+    <string name="app_settings_number_row">Linha de números</string>
+    <string name="app_settings_number_row_desc">Mostra de 1 a 0 acima das letras.</string>
+    <string name="app_settings_key_borders">Bordas das teclas</string>
+    <string name="app_settings_key_borders_desc">Desenha um contorno em cada tecla.</string>
+    <string name="app_settings_key_preview">Prévia da tecla</string>
+    <string name="app_settings_key_preview_desc">Mostra a letra ampliada ao tocar.</string>
+    <string name="app_settings_suggestion_strip">Faixa de sugestões</string>
+    <string name="app_settings_suggestion_strip_desc">Barra com sugestões acima das teclas.</string>
+    <string name="app_settings_haptics">Vibração</string>
+    <string name="app_settings_haptics_desc">Vibra levemente a cada toque.</string>
+    <string name="app_settings_haptic_strength">Intensidade da vibração</string>
+    <string name="app_settings_haptic_strength_desc">Nível %1$d de 4.</string>
+    <string name="app_settings_sound">Som das teclas</string>
+    <string name="app_settings_sound_desc">Toca um clique curto ao digitar.</string>
+    <string name="app_settings_double_space">Ponto com dois espaços</string>
+    <string name="app_settings_double_space_desc">Dois toques no espaço inserem um ponto.</string>
+    <string name="app_settings_space_cursor">Espaço move o cursor</string>
+    <string name="app_settings_space_cursor_desc">Arraste o espaço para mover o cursor.</string>
+    <string name="app_settings_auto_capitalize">Maiúscula automática</string>
+    <string name="app_settings_auto_capitalize_desc">Começa frases com letra maiúscula.</string>
+    <string name="app_settings_smart_punctuation">Pontuação inteligente</string>
+    <string name="app_settings_smart_punctuation_desc">Usa aspas e travessões tipográficos.</string>
+    <string name="app_settings_language">Idioma principal</string>
+    <string name="app_settings_language_desc">Base das sugestões e da correção.</string>
+    <string name="app_settings_bilingual">Sugestões bilíngues</string>
+    <string name="app_settings_bilingual_desc">Aceita também palavras do outro idioma configurado.</string>
+    <string name="app_settings_suggestions">Sugestões</string>
+    <string name="app_settings_suggestions_desc">Desliga todas as sugestões de palavras.</string>
+    <string name="app_settings_next_word">Previsão da próxima palavra</string>
+    <string name="app_settings_next_word_desc">Sugere a palavra seguinte mais provável.</string>
+    <string name="app_settings_autocorrect">Correção automática</string>
+    <string name="app_settings_autocorrect_desc">Corrige palavras enquanto você digita.</string>
+    <string name="app_settings_autocorrect_level">Intensidade da correção</string>
+    <string name="app_settings_autocorrect_level_desc">Quanto a correção pode mudar o que você escreveu.</string>
+    <string name="app_settings_user_learning">Aprender palavras novas</string>
+    <string name="app_settings_user_learning_desc">Lembra palavras que você usa com frequência.</string>
+    <string name="app_settings_system_spellcheck">Corretor do sistema</string>
+    <string name="app_settings_system_spellcheck_desc">Usa o corretor ortográfico do Android.</string>
+    <string name="app_settings_command_prefix">Prefixo dos comandos</string>
+    <string name="app_settings_command_prefix_desc">De 1 a 2 caracteres que iniciam um comando.</string>
+    <string name="app_settings_command_prefix_error">Use de 1 a 2 caracteres, sem espaços.</string>
+    <string name="app_settings_command_activation">Ativação dos comandos</string>
+    <string name="app_settings_command_activation_desc">Confirmar mostra um cartão; automática expande na hora.</string>
+    <string name="app_settings_command_suggestions">Sugerir comandos</string>
+    <string name="app_settings_command_suggestions_desc">Mostra comandos na faixa de sugestões.</string>
+    <string name="app_settings_command_button">Botão de comandos</string>
+    <string name="app_settings_command_button_desc">Tecla de atalho para abrir a lista de comandos.</string>
+    <string name="app_settings_emoji">Emojis</string>
+    <string name="app_settings_emoji_desc">Painel de emojis com os mais usados.</string>
+    <string name="app_settings_clipboard">Área de transferência</string>
+    <string name="app_settings_clipboard_desc">Painel com os últimos textos copiados.</string>
+    <string name="app_settings_voice">Entrada por voz</string>
+    <string name="app_settings_voice_desc">Repassa a voz ao aplicativo de voz do sistema. O Expansor não grava áudio.</string>
+    <string name="app_settings_privacy">Todos estes ajustes ficam no aparelho.</string>
+    <string name="app_settings_choice_selected">%1$s, selecionado</string>
+
+    <!-- ================================================================ dicionário -->
+    <string name="app_dictionary_title">Dicionário pessoal</string>
+    <string name="app_dictionary_subtitle">Nomes, marcas e gírias que a correção nunca deve mudar.</string>
+    <string name="app_dictionary_add_hint">Adicionar palavra</string>
+    <string name="app_dictionary_search_hint">Buscar palavra</string>
+    <string name="app_dictionary_empty_title">Nenhuma palavra ainda</string>
+    <string name="app_dictionary_empty_message">Adicione um nome ou uma marca para o teclado parar de corrigi-los.</string>
+    <string name="app_dictionary_empty_search">Nenhuma palavra encontrada</string>
+    <string name="app_dictionary_count">%1$d palavras</string>
+    <string name="app_dictionary_remove">Remover %1$s</string>
+    <string name="app_dictionary_added">Palavra adicionada</string>
+    <string name="app_dictionary_invalid">Use de 2 a 40 caracteres, sem espaços, com pelo menos uma letra.</string>
+    <string name="app_dictionary_removed">Palavra removida</string>
+    <string name="app_dictionary_privacy">Estas palavras nunca saem do aparelho e não são sincronizadas.</string>
+
+    <!-- ================================================================ backup -->
+    <string name="app_backup_title">Backup</string>
+    <string name="app_backup_subtitle">Leve seus comandos, ajustes e palavras para outro aparelho.</string>
+    <string name="app_backup_export">Exportar backup</string>
+    <string name="app_backup_export_desc">Escolha onde salvar o arquivo JSON com tudo o que você criou.</string>
+    <string name="app_backup_import">Importar backup</string>
+    <string name="app_backup_import_desc">Leia um arquivo que você salvou antes.</string>
+    <string name="app_backup_mode">Como importar</string>
+    <string name="app_backup_mode_merge">Mesclar</string>
+    <string name="app_backup_mode_merge_desc">Mantém o que você já tem e adiciona apenas os comandos e palavras do arquivo. Ajustes e aparência não mudam.</string>
+    <string name="app_backup_mode_replace">Substituir</string>
+    <string name="app_backup_mode_replace_desc">Apaga seus comandos, palavras e ajustes atuais e usa os do arquivo.</string>
+    <string name="app_backup_replace_warning">Substituir não pode ser desfeito.</string>
+    <string name="app_backup_exported">Backup criado: %1$d comandos e %2$d palavras.</string>
+    <string name="app_backup_imported">Importado: %1$d adicionados, %2$d substituídos.</string>
+    <string name="app_backup_skipped">%1$d comandos do arquivo foram ignorados por terem gatilho inválido ou repetido.</string>
+    <string name="app_backup_confirm_replace_title">Substituir tudo?</string>
+    <string name="app_backup_confirm_replace_message">Seus comandos, palavras e ajustes atuais serão apagados e substituídos pelo conteúdo do arquivo.</string>
+    <string name="app_backup_confirm_replace_action">Substituir</string>
+    <string name="app_backup_file_name">expansor-backup.json</string>
+    <string name="app_backup_error_title">Não foi possível importar</string>
+    <string name="app_backup_error_empty">O arquivo está vazio.</string>
+    <string name="app_backup_error_too_large">O arquivo é grande demais (o limite é 5 MB).</string>
+    <string name="app_backup_error_not_json">O arquivo não é um JSON válido.</string>
+    <string name="app_backup_error_wrong_shape">O arquivo não tem o formato de um backup do Expansor.</string>
+    <string name="app_backup_error_unsupported">Este backup foi criado por uma versão mais nova do Expansor. Atualize o aplicativo.</string>
+    <string name="app_backup_error_no_content">O backup não contém comandos, palavras nem ajustes.</string>
+    <string name="app_backup_error_permission">Sem permissão para abrir o arquivo.</string>
+    <string name="app_backup_error_read">Não foi possível ler o arquivo.</string>
+    <string name="app_backup_error_write">Não foi possível gravar o arquivo.</string>
+    <string name="app_backup_privacy">O backup é um arquivo comum, salvo onde você escolher. Nada é enviado para a nuvem.</string>
+
+    <!-- ================================================================ onboarding -->
+    <string name="app_onboarding_step">Passo %1$d de %2$d</string>
+    <string name="app_onboarding_status_done">Concluído</string>
+    <string name="app_onboarding_status_pending">Pendente</string>
+    <string name="app_onboarding_status_unknown">Não verificado</string>
+    <string name="app_onboarding_1_title">O que é o Expansor</string>
+    <string name="app_onboarding_1_body">Comandos transformam um atalho curto em um texto pronto. Você digita /bomdia e o teclado escreve a saudação inteira, com o nome e a data que você quiser.</string>
+    <string name="app_onboarding_2_title">Ative o teclado</string>
+    <string name="app_onboarding_2_body">Nas configurações do Android, toque em Expansor e confirme. O sistema avisa que um teclado pode ver o que você digita: o Expansor não tem permissão de internet e guarda tudo no aparelho.</string>
+    <string name="app_onboarding_2_button">Abrir ajustes de teclado</string>
+    <string name="app_onboarding_3_title">Escolha o Expansor</string>
+    <string name="app_onboarding_3_body">Ativado o teclado, selecione o Expansor como teclado atual na lista que o Android abrir.</string>
+    <string name="app_onboarding_3_button">Escolher teclado agora</string>
+    <string name="app_onboarding_4_title">Crie seu primeiro comando</string>
+    <string name="app_onboarding_4_body">Dê um nome, um gatilho e o texto que deve aparecer. Use variáveis como {{nome}} ou {{data}} para que o texto mude a cada uso.</string>
+    <string name="app_onboarding_4_button">Criar comando</string>
+    <string name="app_onboarding_5_title">Teste e volte quando quiser</string>
+    <string name="app_onboarding_5_body">Abra qualquer aplicativo com campo de texto, digite o gatilho e veja a expansão. Para voltar ao teclado anterior, toque no ícone de teclado da barra de navegação ou segure a tecla de vírgula.</string>
+    <string name="app_onboarding_finish">Começar a usar</string>
+
+    <!-- ===== opções localizadas ===== -->
+    <!-- Os labels dos enums de Settings são do teclado; o app usa estas versões traduzidas. -->
+    <string name="app_height_compact">Compacto</string>
+    <string name="app_height_small">Pequeno</string>
+    <string name="app_height_medium">Médio</string>
+    <string name="app_height_tall">Alto</string>
+    <string name="app_height_extra">Extra alto</string>
+    <string name="app_accent_mint">Menta</string>
+    <string name="app_accent_violet">Violeta</string>
+    <string name="app_accent_ocean">Oceano</string>
+    <string name="app_accent_amber">Âmbar</string>
+    <string name="app_accent_rose">Rosa</string>
+    <string name="app_accent_graphite">Grafite</string>
+    <string name="app_autocorrect_off">Desligada</string>
+    <string name="app_autocorrect_moderate">Moderada</string>
+    <string name="app_autocorrect_aggressive">Agressiva</string>
+    <string name="app_activation_confirm">Confirmar</string>
+    <string name="app_activation_automatic">Automática</string>
+    <string name="app_language_pt">Português (Brasil)</string>
+    <string name="app_language_en">Inglês (EUA)</string>
+    <string name="app_settings_emoji_recents">Emojis recentes</string>
+    <string name="app_settings_emoji_recents_desc">Quantos emojis usados por último ficam no painel.</string>
+    <string name="app_settings_emoji_recents_value">%1$d</string>
+</resources>

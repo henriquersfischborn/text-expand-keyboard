@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Painel de emojis: rotulos das categorias, busca e estados vazios. -->
+    <string name="emoji_search_hint">Pesquisar emoji</string>
+    <string name="emoji_cat_recents">Recentes</string>
+    <string name="emoji_cat_faces">Carinhas</string>
+    <string name="emoji_cat_people">Pessoas</string>
+    <string name="emoji_cat_nature">Animais</string>
+    <string name="emoji_cat_food">Comidas</string>
+    <string name="emoji_cat_activity">Atividades</string>
+    <string name="emoji_cat_travel">Viagem</string>
+    <string name="emoji_cat_objects">Objetos</string>
+    <string name="emoji_cat_symbols">Símbolos</string>
+    <string name="emoji_cat_flags">Bandeiras</string>
+    <string name="emoji_empty_recents">Nenhum emoji recente ainda</string>
+    <string name="emoji_empty_search">Nenhum emoji encontrado</string>
+    <string name="emoji_empty_loading">Carregando emojis…</string>
+    <string name="emoji_empty_failed">Não foi possível carregar os emojis</string>
+    <string name="emoji_skin_tone">Tom de pele</string>
+    <string name="emoji_insert_desc">Inserir %1$s</string>
+</resources>

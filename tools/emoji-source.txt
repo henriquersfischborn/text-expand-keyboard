@@ -1,0 +1,1085 @@
+# carinhas
+😀|rosto sorridente|sorriso,alegre,feliz,smile,happy,grin|0
+😃|rosto sorridente com olhos grandes|sorriso,animado,smile,happy|0
+😄|rosto sorridente com olhos sorridentes|alegria,sorriso,smile,happy|0
+😁|rosto radiante|sorriso,dentes,grin,beam|0
+😆|rosto rindo com olhos fechados|risada,gargalhada,laugh,lol|0
+😅|rosto sorridente com suor|alivio,nervoso,suor,sweat,relief|0
+😂|rosto chorando de rir|risada,gargalhada,lagrimas,joy,lol|0
+🤣|rosto rolando de rir|rolando,gargalhada,rofl,lol|0
+🙂|rosto levemente sorridente|sorriso,ok,tranquilo,smile|0
+🙃|rosto de cabeca para baixo|ironia,sarcasmo,upside,down|0
+😉|rosto piscando|piscada,brincadeira,wink|0
+😊|rosto sorridente com olhos felizes|fofo,timidez,blush,smile|0
+😇|rosto com aureola|anjo,inocente,angel,halo|0
+🥰|rosto com coracoes|amor,apaixonado,carinho,love,hearts|0
+😍|rosto com olhos de coracao|apaixonado,amor,adoro,love|0
+🤩|rosto com estrelas nos olhos|impressionado,empolgado,starstruck|0
+😘|rosto mandando beijo|beijo,amor,kiss,love|0
+😗|rosto beijando|beijo,kiss|0
+😚|rosto beijando com olhos fechados|beijo,fofo,kiss|0
+😙|rosto beijando com olhos sorridentes|beijo,kiss|0
+😋|rosto saboreando comida|gostoso,delicioso,fome,yummy,tasty|0
+😛|rosto com lingua para fora|lingua,brincadeira,tongue|0
+😜|rosto piscando com lingua|bagunca,brincadeira,crazy|0
+🤪|rosto maluco|doido,maluco,crazy,zany|0
+😝|rosto com lingua e olhos fechados|lingua,brincadeira,tongue|0
+🤑|rosto com cifroes|dinheiro,rico,grana,money|0
+🤗|rosto com abraco|abraco,carinho,hug|0
+🤭|rosto com mao na boca|oops,surpresa,segredo,giggle|0
+🤫|rosto pedindo silencio|silencio,segredo,quiet,shh|0
+🤔|rosto pensativo|pensando,duvida,ideia,thinking,hmm|0
+🤐|rosto com boca de ziper|calado,segredo,zipper|0
+🤨|rosto com sobrancelha levantada|desconfiado,duvida,skeptic|0
+😐|rosto neutro|neutro,sem expressao,neutral|0
+😑|rosto inexpressivo|indiferente,sem expressao,expressionless|0
+😶|rosto sem boca|mudo,silencio,speechless|0
+😏|rosto com sorriso malicioso|malicioso,debochado,smirk|0
+😒|rosto emburrado|emburrado,chateado,unamused|0
+🙄|rosto revirando os olhos|olhos,revirar,tanto faz,eyeroll|0
+😬|rosto de careta|careta,tenso,constrangido,grimace|0
+😮|rosto com boca aberta|surpresa,uau,wow,surprised|0
+😯|rosto boquiaberto|surpreso,quieto,hush|0
+😲|rosto espantado|choque,surpresa,astonished|0
+😳|rosto corado|vergonha,choque,blush|0
+🥺|rosto implorando|por favor,do,pidinho,plea|0
+😦|rosto franzido de boca aberta|preocupado,frown|0
+😧|rosto angustiado|angustia,preocupado,anguished|0
+😨|rosto amedrontado|medo,assustado,fear|0
+😰|rosto ansioso com suor|ansioso,nervoso,anxious|0
+😥|rosto triste com suor|decepcao,alivio,sad|0
+😢|rosto chorando|choro,triste,cry|0
+😭|rosto chorando alto|chorando,tristeza,soluçar,cry,sob|0
+😱|rosto gritando de medo|grito,panico,scream,fear|0
+😖|rosto confuso|confuso,frustrado,confounded|0
+😣|rosto persistente|esforco,frustracao,persevere|0
+😞|rosto decepcionado|decepcao,triste,disappointed|0
+😓|rosto com suor frio|suor,cansado,sweat|0
+😩|rosto exausto|cansado,exausto,weary|0
+😫|rosto muito cansado|cansado,exausto,tired|0
+🥱|rosto bocejando|bocejo,sono,yawn|0
+😤|rosto soltando vapor|bravo,determinacao,triumph|0
+😡|rosto furioso|raiva,bravo,odio,angry|0
+😠|rosto bravo|raiva,irritado,angry|0
+🤬|rosto com simbolos na boca|xingando,raiva,cursing|0
+😈|rosto sorridente com chifres|diabo,maldade,devil|0
+👿|rosto bravo com chifres|diabo,raiva,devil|0
+💀|caveira|morte,morto,skull|0
+☠️|caveira com ossos|morte,perigo,skull,poison|0
+💩|coco|popo,poop,fezes,coco|0
+🤡|palhaco|palhaco,circo,clown|0
+👹|ogro japones|ogro,monstro,demon|0
+👺|duende japones|duende,mascara,goblin|0
+👻|fantasma|fantasma,halloween,ghost|0
+👽|alienigena|alien,et,espaco|0
+👾|monstro alienigena|alien,jogo,invader,game|0
+🤖|robo|robo,bot,robot|0
+😺|gato sorridente|gato,feliz,cat|0
+😸|gato sorridente com olhos felizes|gato,cat,grin|0
+😹|gato chorando de rir|gato,risada,cat,joy|0
+😻|gato com olhos de coracao|gato,amor,cat,love|0
+😼|gato com sorriso malicioso|gato,cat,smirk|0
+😽|gato beijando|gato,beijo,cat,kiss|0
+🙀|gato assustado|gato,susto,cat,weary|0
+😿|gato chorando|gato,triste,cat,cry|0
+😾|gato bravo|gato,bravo,cat|0
+💋|marca de beijo|beijo,labios,kiss,lips|0
+💌|carta de amor|amor,carta,coracao,letter|0
+💘|coracao com flecha|amor,cupido,love,arrow|0
+💝|coracao com laco|amor,presente,love,gift|0
+💖|coracao brilhante|amor,brilho,love,sparkle|0
+💗|coracao crescendo|amor,love,growing|0
+💓|coracao pulsando|amor,batida,heartbeat|0
+💞|coracoes girando|amor,love,revolving|0
+💕|dois coracoes|amor,love|0
+💟|coracao decorado|amor,love,heart|0
+❣️|exclamacao em forma de coracao|coracao,amor,heart|0
+💔|coracao partido|tristeza,termino,broken,heart|0
+❤️‍🔥|coracao em chamas|paixao,amor,love,fire|0
+❤️|coracao vermelho|amor,coracao,cor,love,heart,red|0
+🧡|coracao laranja|amor,laranja,love,orange|0
+💛|coracao amarelo|amor,amarelo,amizade,love,yellow|0
+💚|coracao verde|amor,verde,love,green|0
+💙|coracao azul|amor,azul,love,blue|0
+💜|coracao roxo|amor,roxo,love,purple|0
+🖤|coracao preto|amor,preto,love,black|0
+🤍|coracao branco|amor,branco,love,white|0
+🤎|coracao marrom|amor,marrom,love,brown|0
+💯|cem pontos|cem,perfeito,100,perfect|0
+💢|simbolo de raiva|raiva,irritacao,anger|0
+💥|colisao|explosao,boom,bang,collision|0
+💫|tontura|estrela,tontura,dizzy|0
+💦|gotas de suor|suor,agua,sweat|0
+💨|corrida|velocidade,vento,dash|0
+🕳️|buraco|buraco,hole|0
+💬|balao de fala|fala,mensagem,speech,chat|0
+💭|balao de pensamento|pensamento,ideia,thought|0
+💤|sono|sono,dormindo,sleep,zzz|0
+# pessoas
+👋|mao acenando|tchau,oi,aceno,wave,hello,bye|1
+🤚|dorso da mao levantada|mao,parar,hand,stop|1
+🖐️|mao aberta com dedos|mao,cinco,hand,five|1
+✋|mao levantada|mao,parar,hand,stop|1
+🖖|saudacao vulcana|vulcano,spock,trek|1
+🫱|mao para a direita|mao,aperto,hand,right|1
+🫲|mao para a esquerda|mao,hand,left|1
+🫳|mao com palma para baixo|mao,hand,palm|1
+🫴|mao com palma para cima|mao,hand,palm,up|1
+👌|sinal de ok|ok,perfeito,beleza,ok hand|1
+🤌|dedos juntos|italiano,gesto,pinched|1
+🤏|mao beliscando|pouco,pequeno,pinch|1
+✌️|sinal de vitoria|vitoria,paz,dois,peace,victory|1
+🤞|dedos cruzados|sorte,torcida,crossed,fingers|1
+🫰|mao com dedos em coracao|coracao,amor,finger heart|1
+🤟|gesto de te amo|amor,rock,love you|1
+🤘|sinal do rock|rock,metal,horns|1
+🤙|sinal de me liga|ligar,telefone,shaka,call|1
+👈|apontando para a esquerda|apontar,esquerda,point,left|1
+👉|apontando para a direita|apontar,direita,point,right|1
+👆|apontando para cima|apontar,cima,point,up|1
+🖕|dedo do meio|ofensa,meio,offensive|1
+👇|apontando para baixo|apontar,baixo,point,down|1
+☝️|indicador para cima|um,cima,indicador,point,one|1
+🫵|dedo apontado para voce|voce,apontar,you,point|1
+👍|joinha positivo|curtir,ok,positivo,like,thumbs up|1
+👎|joinha negativo|nao gostei,negativo,dislike,thumbs down|1
+✊|punho levantado|punho,forca,fist,power|1
+👊|soquinho|soquinho,punho,bump,fist|1
+🤛|punho para a esquerda|punho,left fist|1
+🤜|punho para a direita|punho,right fist|1
+👏|maos aplaudindo|aplauso,palmas,clap,applause|1
+🙌|maos para cima|viva,celebracao,raise hands|1
+🫶|maos em forma de coracao|coracao,amor,heart hands|1
+👐|maos abertas|aberto,abracar,open hands|1
+🤲|palmas unidas|receber,orar,palms up|1
+🤝|aperto de mao|acordo,parceria,apertar,handshake,deal|1
+🙏|maos em oracao|obrigado,por favor,oracao,thanks,pray|1
+✍️|mao escrevendo|escrever,caneta,write|1
+💅|esmalte de unha|unha,manicure,nail|1
+🤳|selfie|selfie,foto,camera|1
+💪|biceps contraido|forca,musculo,treino,strong,muscle|1
+🦾|braco mecanico|protese,robo,arm|0
+🦿|perna mecanica|protese,perna,leg|0
+🦵|perna|perna,leg|1
+🦶|pe|pe,foot|1
+👂|orelha|ouvir,orelha,ear,hear|1
+🦻|orelha com aparelho auditivo|surdo,aparelho,ear,hearing|1
+👃|nariz|cheirar,nariz,nose|1
+🧠|cerebro|inteligencia,cerebro,brain|0
+🫀|coracao anatomico|orgao,coracao,heart|0
+🫁|pulmoes|pulmao,respirar,lungs|0
+🦷|dente|dente,dentista,tooth|0
+🦴|osso|osso,cachorro,bone|0
+👀|olhos|ver,olhar,eyes,look|0
+👁️|olho|olho,ver,eye|0
+👅|lingua|lingua,gusto,tongue|0
+👄|boca|boca,labios,mouth,lips|0
+🫦|labio mordido|labios,beijo,biting lip|0
+👶|bebe|bebe,crianca,baby|1
+🧒|crianca|crianca,child,kid|1
+👦|menino|menino,garoto,boy|1
+👧|menina|menina,garota,girl|1
+🧑|pessoa|pessoa,adulto,person|1
+👱|pessoa loira|loiro,cabelo,blond|1
+👨|homem|homem,man|1
+🧔|homem com barba|barba,beard|1
+👩|mulher|mulher,woman|1
+🧓|pessoa idosa|idoso,velho,older|1
+👴|homem idoso|avo,velho,grandpa|1
+👵|mulher idosa|avo,velha,grandma|1
+🙍|pessoa franzindo a testa|triste,chateado,frown|1
+🙎|pessoa emburrada|emburrado,pouting|1
+🙅|pessoa fazendo nao|nao,proibido,no|1
+🙆|pessoa fazendo ok|ok,sim,gesture|1
+💁|pessoa dando informacao|informacao,atendente,info desk|1
+🙋|pessoa levantando a mao|eu,pergunta,raise hand|1
+🧏|pessoa surda|surdo,deaf|1
+🙇|pessoa se curvando|desculpa,respeito,bow|1
+🤦|pessoa com a mao no rosto|vergonha,facepalm|1
+🤷|pessoa dando de ombros|nao sei,duvida,shrug|1
+👮|policial|policia,agente,police,cop|1
+🕵️|detetive|investigador,detetive,detective|1
+💂|guarda|guarda,soldado,guard|1
+🥷|ninja|ninja,furtivo|1
+👷|pedreiro|obra,capacete,construction|1
+🫅|pessoa com coroa|rei,rainha,realeza,crown|1
+🤴|principe|principe,realeza,prince|1
+👸|princesa|princesa,realeza,princess|1
+👳|pessoa com turban|turco,turban|1
+👲|pessoa com chapeu chines|chapeu,cap|1
+🧕|mulher com hijab|hijab,lenco|1
+🤵|noivo|terno,casamento,groom|1
+👰|noiva|casamento,veu,bride|1
+🤰|gestante|gravida,gestante,pregnant|1
+🫃|homem gestante|gravido,pregnant|1
+🤱|amamentando|bebe,amamentar,breastfeeding|1
+👼|anjo bebe|anjo,bebe,angel|1
+🎅|papai noel|natal,noel,santa|1
+🤶|mamae noel|natal,noel,mrs claus|1
+🦸|super-heroi|heroi,hero,super|1
+🦹|super-vilao|vilao,villain|1
+🧙|mago|mago,feiticeiro,wizard|1
+🧚|fada|fada,fairy|1
+🧛|vampiro|vampiro,dracula,vampire|1
+🧜|sereia|sereia,merperson|1
+🧝|elfo|elfo,elf|1
+🧞|genio|genio,desejos,genie|0
+🧟|zumbi|zumbi,zombie|0
+💆|massagem|massagem,spa,massage|1
+💇|corte de cabelo|cabelo,corte,haircut|1
+🚶|pessoa andando|andar,caminhar,walk|1
+🧍|pessoa em pe|em pe,standing|1
+🧎|pessoa ajoelhada|ajoelhar,kneel|1
+🏃|pessoa correndo|correr,run,jog|1
+💃|mulher dancando|danca,festa,dance|1
+🕺|homem dancando|danca,festa,dance|1
+🕴️|homem de terno flutuando|terno,flutuando,suit|1
+👯|pessoas com orelhas de coelho|festa,danca,party|1
+🧖|pessoa na sauna|sauna,vapor,steam|1
+🧗|pessoa escalando|escalar,trek,climb|1
+🤺|esgrima|esgrima,fencing|0
+🏇|corrida de cavalo|hipismo,cavalo,horse|1
+⛷️|esquiador|esqui,neve,ski|0
+🏂|praticante de snowboard|snowboard,neve|1
+🏌️|golfe|golfe,golf|1
+🏄|surfista|surf,onda|1
+🏊|nadador|nadar,natacao,swim|1
+⛹️|pessoa quicando bola|basquete,bola,ball|1
+🏋️|pessoa levantando peso|academia,peso,gym,weight|1
+🚴|ciclista|bicicleta,ciclismo,bike|1
+🚵|mountain bike|bicicleta,trilha,bike|1
+🤸|estrela|ginastica,acrobacia,cartwheel|1
+🤼|luta|wrestling,luta|1
+🤽|polo aquatico|agua,water polo|1
+🤾|handebol|handball,bola|1
+🤹|malabarismo|malabares,juggling|1
+🧘|pessoa em meditacao|yoga,meditar,meditation,zen|1
+🛀|pessoa no banho|banho,banheira,bath|1
+🛌|pessoa dormindo|dormir,cama,sleep|1
+👭|duas mulheres|amigas,amizade,women|1
+👫|casal|casal,couple|1
+👬|dois homens|amigos,men|1
+💏|casal se beijando|beijo,casal,kiss|1
+💑|casal com coracao|casal,amor,couple|1
+👪|familia|familia,family|0
+🗣️|cabeca falando|falar,voz,speaking|0
+👤|silhueta de pessoa|usuario,silhueta,user|0
+👥|silhueta de pessoas|usuarios,grupo,users|0
+🫂|pessoas se abracando|abraco,acolhimento,hug|0
+🧑‍💻|pessoa programando|programador,computador,coder,developer|1
+🧑‍🍳|pessoa cozinhando|cozinheiro,chef,cook|1
+🧑‍🎓|pessoa formada|estudante,formatura,student|1
+🧑‍🏫|pessoa professora|professor,ensinar,teacher|1
+🧑‍⚕️|pessoa da saude|medico,enfermeiro,doctor,nurse|1
+🧑‍🚀|pessoa astronauta|astronauta,espaco,astronaut|1
+🧑‍🚒|pessoa bombeira|bombeiro,firefighter|1
+# animais
+🐵|rosto de macaco|macaco,monkey|0
+🐒|macaco|macaco,mico,monkey|0
+🦍|gorila|gorila,gorilla|0
+🦧|orangotango|orangotango,orangutan|0
+🐶|rosto de cachorro|cao,cachorro,pet,dog,puppy|0
+🐕|cachorro|cao,cachorro,pet,dog|0
+🦮|cao guia|cao,guia,guide dog|0
+🐩|poodle|cao,poodle|0
+🐺|lobo|lobo,uivo,wolf|0
+🦊|raposa|raposa,fox|0
+🦝|guaxinim|guaxinim,raccoon|0
+🐼|rosto de panda|panda,urso panda,panda bear|0
+🐱|rosto de gato|gato,pet,cat|0
+🐈|gato|gato,felino,cat|0
+🐈‍⬛|gato preto|gato,preto,black cat|0
+🦁|leao|leao,selva,lion|0
+🐯|rosto de tigre|tigre,tiger|0
+🐅|tigre|tigre,tiger|0
+🐆|leopardo|leopardo,leopard|0
+🐴|rosto de cavalo|cavalo,horse|0
+🐎|cavalo|cavalo,galope,horse|0
+🦄|unicornio|unicornio,unicon,unicorn|0
+🦓|zebra|zebra,listrada,africa|0
+🦌|cervo|cervo,veado,deer|0
+🦬|bisao|bisao,bison,bufalo|0
+🐮|rosto de vaca|vaca,boi,cow|0
+🐂|boi|boi,touro,ox|0
+🐃|bufalo|bufalo,buffalo|0
+🐄|vaca|vaca,leite,cow|0
+🐷|rosto de porco|porco,suino,pig|0
+🐖|porco|porco,suino,pig|0
+🐗|javali|javali,boar|0
+🐏|carneiro|carneiro,ram|0
+🐑|ovelha|ovelha,sheep|0
+🐐|cabra|cabra,goat|0
+🐪|camelo|camelo,deserto,camel|0
+🐫|camelo de duas corcovas|camelo,camel|0
+🦙|lhama|lhama,la,llama|0
+🦒|girafa|girafa,giraffe|0
+🐘|elefante|elefante,elephant|0
+🦣|mamute|mamute,mammoth|0
+🦏|rinoceronte|rinoceronte,rhino|0
+🦛|hipopotamo|hipopotamo,hippo|0
+🐭|rosto de rato|rato,mouse|0
+🐁|camundongo|camundongo,mouse|0
+🐀|rato|rato,rat|0
+🐹|hamster|hamster,roedor|0
+🐰|rosto de coelho|coelho,rabbit|0
+🐇|coelho|coelho,rabbit,bunny|0
+🐿️|esquilo|esquilo,squirrel|0
+🦫|castor|castor,beaver|0
+🦔|ourico|ourico,hedgehog|0
+🐲|rosto de dragao|dragao,dragon|0
+🐉|dragao|dragao,dragon|0
+🦎|lagarto|lagarto,reptil,lizard|0
+🐢|tartaruga|tartaruga,turtle|0
+🐍|cobra|cobra,serpente,snake|0
+🦖|tiranossauro|dino,dinosaur,trex|0
+🦕|dinossauro|dinossauro,dino,dinosaur|0
+🐦|passaro|passaro,ave,bird|0
+🐓|galo|galo,rooster|0
+🐔|galinha|galinha,chicken|0
+🐣|pintinho saindo do ovo|pintinho,ovo,chick|0
+🐤|pintinho de perfil|pintinho,chick,baby|0
+🐥|pintinho de frente|pintinho,chick|0
+🐦‍⬛|passaro preto|melro,corvo,black bird|0
+🦅|aguia|aguia,eagle|0
+🦆|pato|pato,duck|0
+🦢|cisne|cisne,swan|0
+🦉|coruja|coruja,noite,owl|0
+🦤|dodo|dodo,extinto|0
+🪶|pena|pena,feather|0
+🦩|flamingo|flamingo,rosa|0
+🦚|pavao|pavao,peacock|0
+🦜|papagaio|papagaio,parrot|0
+🐸|sapo|sapo,rã,frog|0
+🐊|jacare|jacare,crocodilo,crocodile|0
+🐳|baleia jorrando|baleia,whale|0
+🐋|baleia|baleia,whale|0
+🐬|golfinho|golfinho,dolphin|0
+🦭|foca|foca,seal|0
+🐟|peixe|peixe,fish|0
+🐠|peixe tropical|peixe,tropical,fish|0
+🐡|baiacu|baiacu,pufferfish|0
+🦈|tubarao|tubarao,shark|0
+🐙|polvo|polvo,octopus|0
+🐚|concha|concha,praia,shell|0
+🪸|coral|coral,recife,reef|0
+🦐|camarao|camarao,shrimp|0
+🦞|lagosta|lagosta,lobster|0
+🦀|caranguejo|caranguejo,crab|0
+🐌|caracol|caracol,lesma,snail|0
+🦋|borboleta|borboleta,butterfly|0
+🐛|lagarta|lagarta,bug,caterpillar|0
+🐜|formiga|formiga,ant|0
+🐝|abelha|abelha,mel,bee|0
+🪲|besouro|besouro,beetle|0
+🐞|joaninha|ladybug,joaninha|0
+🦗|grilo|grilo,cricket|0
+🪳|barata|barata,cockroach|0
+🕷️|aranha|aranha,spider|0
+🕸️|teia de aranha|teia,aranha,web|0
+🦂|escorpiao|escorpiao,scorpion|0
+🦟|mosquito|mosquito,pernilongo|0
+🪰|mosca|mosca,fly|0
+🦠|microrganismo|virus,bacteria,germ|0
+💐|buque de flores|flores,buque,bouquet|0
+🌸|flor de cerejeira|flor,rosa,cherry blossom|0
+💮|flor branca|flor,branca,flower|0
+🪷|lótus|lótus,flor,lotus|0
+🏵️|roseta|flor,rosette|0
+🌹|rosa|rosa,flor,rose|0
+🥀|flor murcha|murcha,triste,wilted|0
+🌺|hibisco|flor,hibisco,flower|0
+🌻|girassol|girassol,sol,sunflower|0
+🌼|margarida|flor,margarida,daisy|0
+🌷|tulipa|tulipa,flor,tulip|0
+🌱|broto|planta,muda,seedling|0
+🪴|planta em vaso|planta,vaso,plant|0
+🌲|pinheiro|arvore,pinho,pine|0
+🌳|arvore|arvore,tree|0
+🌴|palmeira|palmeira,praia,palm|0
+🌵|cacto|cacto,deserto,cactus|0
+🌾|espiga de arroz|arroz,trigo,rice|0
+🌿|erva|erva,folha,herb|0
+☘️|trevo|trevo,sorte,shamrock|0
+🍀|trevo de quatro folhas|sorte,trevo,clover|0
+🍁|folha de bordo|folha,outono,maple|0
+🍂|folhas caidas|outono,folhas,leaves|0
+🍃|folha ao vento|folha,vento,leaf|0
+🍄|cogumelo|cogumelo,mushroom|0
+🪨|pedra|pedra,rocha,rock|0
+🪵|tora de madeira|madeira,lenha,wood|0
+# comidas
+🍇|uvas|uva,fruta,grapes|0
+🍈|melao|melao,fruta,melon|0
+🍉|melancia|melancia,fruta,watermelon|0
+🍊|tangerina|tangerina,laranja,orange|0
+🍋|limao|limao,azedo,lemon|0
+🍌|banana|banana,fruta|0
+🍍|abacaxi|abacaxi,fruta,pineapple|0
+🥭|manga|manga,fruta,mango|0
+🍎|maca vermelha|maca,fruta,apple|0
+🍏|maca verde|maca,verde,apple|0
+🍐|pera|pera,fruta,pear|0
+🍑|pessego|pessego,fruta,peach|0
+🍒|cerejas|cereja,fruta,cherry|0
+🍓|morango|morango,fruta,strawberry|0
+🫐|mirtilos|mirtilo,blueberry|0
+🥝|kiwi|kiwi,fruta|0
+🍅|tomate|tomate,fruta,tomato|0
+🫒|azeitona|azeitona,olive|0
+🥥|coco|coco,coconut|0
+🥑|abacate|abacate,avocado|0
+🍆|berinjela|berinjela,eggplant|0
+🥔|batata|batata,potato|0
+🥕|cenoura|cenoura,carrot|0
+🌽|milho|milho,corn|0
+🌶️|pimenta|pimenta,picante,chili|0
+🫑|pimentao|pimentao,pepper|0
+🥒|pepino|pepino,cucumber|0
+🥬|couve|couve,alface,leafy green|0
+🥦|brocolis|brocolis,broccoli|0
+🧄|alho|alho,garlic|0
+🧅|cebola|cebola,onion|0
+🥜|amendoim|amendoim,castanha,peanut|0
+🫘|feijao|feijao,graos,beans|0
+🌰|castanha|castanha,chestnut|0
+🍞|pao de forma|pao,padaria,bread|0
+🥐|croissant|croissant,pao|0
+🥖|pao frances|pao,frances,baguette|0
+🫓|pao achatado|pao,flatbread|0
+🥨|pretzel|pretzel,salgado|0
+🥯|bagel|bagel,pao|0
+🥞|panquecas|panqueca,pancake|0
+🧇|waffle|waffle,doce|0
+🧀|queijo|queijo,cheese|0
+🍖|carne com osso|carne,meat|0
+🍗|coxa de frango|frango,carne,chicken|0
+🥩|bife|bife,carne,steak|0
+🥓|bacon|bacon,carne|0
+🍔|hamburguer|hamburguer,burger,lanche|0
+🍟|batata frita|batata,frita,fries|0
+🍕|pizza|pizza,queijo,slice|0
+🌭|cachorro-quente|hot dog,lanche|0
+🥪|sanduiche|sanduiche,sandwich|0
+🥙|pita|pita,wrap|0
+🧆|falafel|falafel,bolinho|0
+🌮|taco|taco,mexicano|0
+🌯|burrito|burrito,mexicano|0
+🫔|tamale|tamale,mexicano|0
+🥗|salada|salada,verde,salad|0
+🥘|panela de comida|ensopado,panela,stew|0
+🫕|fondue|fondue,queijo|0
+🍝|macarrao|macarrao,massa,pasta,spaghetti|0
+🍜|lamen|lamen,miojo,noodles,ramen|0
+🍲|ensopado|sopa,caldo,stew|0
+🍛|arroz com curry|curry,arroz|0
+🍣|sushi|sushi,japones|0
+🍤|camarao empanado|camarao,frito,shrimp|0
+🍱|bento|bento,marmita,japones|0
+🥟|pastelzinho|pastel,dumpling|0
+🥠|biscoito da sorte|sorte,biscoito,fortune|0
+🥡|caixa de comida|delivery,comida,comida chinesa|0
+🍚|tigela de arroz|arroz,rice|0
+🍙|bolinho de arroz|onigiri,arroz|0
+🍘|biscoito de arroz|arroz,biscoito,cracker|0
+🍥|bolinho de peixe|peixe,japones,fish cake|0
+🥮|bolo lunar|bolo,lua,moon cake|0
+🍢|espetinho|oden,espeto,skewer|0
+🍡|bolinho doce|dango,doce|0
+🍧|raspadinha|gelo,sobremesa,shaved ice|0
+🍨|sorvete de bola|sorvete,gelato,ice cream|0
+🍦|casquinha de sorvete|sorvete,ice cream|0
+🥧|torta|torta,pie|0
+🧁|cupcake|cupcake,bolo|0
+🍰|fatia de bolo|bolo,cake|0
+🎂|bolo de aniversario|aniversario,bolo,birthday|0
+🍮|pudim|pudim,sobremesa,flan|0
+🍭|pirulito|pirulito,doce,lollipop|0
+🍬|bala|bala,doce,candy|0
+🍫|chocolate|chocolate,cacau|0
+🍿|pipoca|pipoca,cinema,popcorn|0
+🍩|rosquinha|donut,doce|0
+🍪|biscoito|biscoito,cookie|0
+🍯|pote de mel|mel,honey|0
+🥛|copo de leite|leite,milk|0
+🍼|mamadeira|bebe,leite,baby|0
+☕|cafe|cafe,xicara,coffee|0
+🫖|bule de cha|cha,bule,teapot|0
+🍵|xicara de cha|cha,xicara,tea|0
+🧃|suco de caixinha|suco,caixinha,juice|0
+🥤|copo com canudo|copo,refrigerante,soda|0
+🧋|chá de bolhas|bubble tea,boba|0
+🍶|garrafa de saque|saque,japones|0
+🍺|caneca de cerveja|cerveja,bar,beer|0
+🍻|canecas brindando|cerveja,brinde,cheers|0
+🥂|tacas brindando|brinde,espumante,champagne|0
+🍷|taca de vinho|vinho,wine|0
+🥃|copo de whisky|whisky,drinque|0
+🍸|coquetel|coquetel,drinque,cocktail|0
+🍹|drink tropical|tropical,drinque,tropical drink|0
+🧉|mate|mate,chimarrao|0
+🍾|garrafa de espumante|espumante,champagne|0
+🍽️|prato com talheres|prato,talheres,dining|0
+🍴|garfo e faca|garfo,faca,talheres|0
+🥄|colher|colher,cutlery,spoon|0
+🔪|faca de cozinha|faca,cozinha,knife|0
+🫙|pote de vidro|pote,vidro,jar|0
+🧂|saleiro|sal,salt|0
+# atividades
+⚽|bola de futebol|futebol,bola,soccer,ball|0
+⚾|bola de beisebol|beisebol,baseball|0
+🥎|bola de softbol|softbol,softball|0
+🏀|bola de basquete|basquete,basketball|0
+🏐|bola de volei|volei,volleyball|0
+🏈|bola de futebol americano|futebol americano,football|0
+🏉|bola de rugby|rugby,ball|0
+🥏|frisbee|frisbee,disco|0
+🎾|bola de tenis|tenis,tennis|0
+🥍|lacrosse|lacrosse,esporte|0
+🏏|taco de criquete|criquete,cricket|0
+🏑|hoquei de campo|hoquei,hockey|0
+🏒|hoquei no gelo|hoquei,gelo,hockey|0
+🥅|gol de rede|gol,rede,goal|0
+⛳|bandeira no buraco|golfe,golf|0
+🏹|arco e flecha|arco,flecha,arco e flecha|0
+🎣|pescaria|pescar,peixe,fishing|0
+🤿|mascara de mergulho|mergulho,diving|0
+🥊|luva de boxe|boxe,luta,boxing|0
+🥋|quimono de artes marciais|judo,karate,martial arts|0
+🎽|camisa de corrida|corrida,esporte,running|0
+🛹|skate|skate,esporte|0
+🛼|patins|patins,roller skate|0
+🛷|trenó|neve,trenó,sled|0
+⛸️|patinacao no gelo|patinacao,gelo,ice skate|0
+🥌|curling|curling,gelo|0
+🎿|esqui|esqui,neve,ski|0
+🏆|trofeu|trofeu,premio,trophy|0
+🥇|medalha de ouro|ouro,primeiro,gold|0
+🥈|medalha de prata|prata,segundo,silver|0
+🥉|medalha de bronze|bronze,terceiro|0
+🏅|medalha|medalha,premio,medal|0
+🎖️|medalha militar|medalha,militar,medal|0
+🎗️|laco de conscientizacao|laco,campanha,ribbon|0
+🎫|ingresso|ingresso,ticket,passe|0
+🎟️|ingressos|ingresso,tickets|0
+🎪|circo|circo,lona,circus|0
+🎭|artes cenicas|teatro,mascaras,theater|0
+🩰|sapatilha de balé|balé,ballet|0
+🎨|paleta de tinta|arte,pintura,palette|0
+🎬|claquete|filme,cinema,clapper|0
+🎤|microfone|microfone,canto,microphone|0
+🎧|fone de ouvido|fone,musica,headphones|0
+🎼|partitura|musica,notas,score|0
+🎹|teclado musical|piano,teclado|0
+🥁|tambor|bateria,tambor,drum|0
+🪘|tambor comprido|tambor,drum|0
+🎷|saxofone|sax,saxofone,saxophone|0
+🎺|trompete|trompete,trumpet|0
+🪗|acordeao|acordeon,accordion|0
+🎸|guitarra|violao,guitar|0
+🪕|banjo|banjo,cordas|0
+🎻|violino|violino,violin|0
+🎲|dado|dado,jogo,dice|0
+♟️|peao de xadrez|xadrez,chess,pawn|0
+🎯|alvo|alvo,dardo,dart|0
+🎳|boliche|boliche,bowling|0
+🎮|controle de videogame|jogo,videogame,game|0
+🎰|caca-niquel|cassino,slot machine|0
+🧩|quebra-cabeca|quebra-cabeca,puzzle|0
+🎁|presente|presente,gift,caixa|0
+🎉|confete|festa,celebracao,party,confetti|0
+🎊|bolinhas de confete|festa,celebracao,party|0
+🎈|balao de festa|balao,festa,balloon|0
+🎆|fogos de artifício|fogos,ano novo,fireworks|0
+🎇|vela de artifício|fogos,fogo,firework|0
+🧨|bombinha|fogos,explosivo,firecracker|0
+🎃|abobora de halloween|halloween,abobora,pumpkin|0
+🎄|arvore de natal|natal,arvore,christmas|0
+🎋|arvore de tanabata|tanabata,festa|0
+🎍|decoracao de ano novo|ano novo,pinho|0
+🎎|bonecas japonesas|bonecas,japao,dolls|0
+🎏|bandeirinhas de carpa|carpa,festa,flags|0
+🎐|sino de vento|vento,sino,wind chime|0
+🎑|cerimonia da lua|lua,festa,moon|0
+🧧|envelope vermelho|envelope,dinheiro,red packet|0
+🎀|laco de fita|laco,presente,ribbon|0
+🪄|varinha magica|magia,varinha,magic wand|0
+🪅|pinhata|pinhata,festa,pinata|0
+🪩|globo espelhado|festa,discoteca,disco ball|0
+🪆|boneca matrioska|boneca,russia,matryoshka|0
+# viagem
+🚗|carro|carro,automovel,car|0
+🚕|taxi|taxi,carro|0
+🚙|suv|carro,utilitario,suv|0
+🚌|onibus|onibus,bus|0
+🚎|bonde|onibus,trolley|0
+🏎️|carro de corrida|corrida,formula 1,race car|0
+🚓|viatura policial|policia,carro,police car|0
+🚑|ambulancia|ambulancia,emergencia,ambulance|0
+🚒|caminhao de bombeiro|bombeiro,fire truck|0
+🚐|van|van,transporte|0
+🚚|caminhao de entrega|caminhao,entrega,truck|0
+🚛|caminhao articulado|caminhao,truck|0
+🚜|trator|trator,fazenda,tractor|0
+🛺|riquixa motorizada|tuk tuk,riquixa|0
+🚲|bicicleta|bike,ciclovia,bicycle|0
+🛴|patinete|patinete,scooter|0
+🛵|scooter|scooter,motoneta,motorcycle|0
+🏍️|moto|moto,motorcycle|0
+🚨|sirene|alarme,policia,siren|0
+🚔|viatura em perseguicao|policia,perseguicao|0
+🚍|onibus chegando|onibus,bus|0
+🚝|monotrilho|monotrilho,monorail|0
+🚞|trem de montanha|trem,montanha,train|0
+🚈|trem leve|trem,light rail|0
+🚉|estacao de trem|estacao,trem,station|0
+🚊|bonde eletrico|bonde,tram|0
+🚋|vagao de bonde|bonde,tram|0
+🚁|helicoptero|helicoptero,helicopter|0
+✈️|aviao|aviao,voo,viagem,airplane|0
+🛫|aviao decolando|decolagem,aviao,takeoff|0
+🛬|aviao pousando|pouso,aviao,landing|0
+🪂|paraquedas|paraquedas,skydive|0
+💺|poltrona|assento,trem,seat|0
+🚀|foguete|espaco,foguete,rocket|0
+🛰️|satelite|satelite,espaco,satellite|0
+🛸|disco-voador|ovni,disco voador,ufo|0
+🛶|canoa|canoa,rio,canoe|0
+⛵|veleiro|barco,vela,sailboat|0
+🚤|lancha|barco,lancha,speedboat|0
+🛥️|iate|barco,iate,motor boat|0
+🛳️|navio de cruzeiro|cruzeiro,navio,cruise|0
+⛴️|balsa|balsa,ferry|0
+🚢|navio|navio,barco,ship|0
+⚓|ancora|ancora,porto,anchor|0
+🪝|gancho|gancho,pesca,hook|0
+🧭|bussola|bussola,orientacao,compass|0
+🗺️|mapa mundi|mapa,mundo,map|0
+🗿|moai|moai,estatua,pascoa|0
+🗽|estatua da liberdade|liberdade,estatua,ny|0
+🗼|torre de toquio|toquio,torre,tokyo tower|0
+🏰|castelo|castelo,castle|0
+🏯|castelo japones|castelo,japao,castle|0
+🏟️|estadio|estadio,arena,stadium|0
+🎡|roda-gigante|roda gigante,parque,ferris wheel|0
+🎢|montanha-russa|montanha russa,parque,roller coaster|0
+🎠|carrossel|carrossel,parque,carousel|0
+⛲|chafariz|fonte,chafariz,fountain|0
+⛱️|guarda-sol|praia,sol,umbrella|0
+🏖️|praia|praia,mar,beach|0
+🏝️|ilha deserta|ilha,praia,island|0
+🏜️|deserto|deserto,desert|0
+🌋|vulcao|vulcao,erupcao,volcano|0
+⛰️|montanha|montanha,serra,mountain|0
+🏔️|montanha nevada|montanha,neve,snow|0
+🗻|monte fuji|fuji,mount fuji|0
+🏕️|acampamento|acampamento,camping,barraca|0
+🏠|casa|casa,moradia,home,house|0
+🏡|casa com jardim|casa,jardim,house|0
+🏘️|conjunto de casas|casas,vizinhanca,houses|0
+🏚️|casa abandonada|casa,abandonada,abandoned|0
+🏗️|construcao|obra,construcao,construction|0
+🏭|fabrica|fabrica,industria,factory|0
+🏢|predio de escritorios|predio,escritorio,office|0
+🏬|shopping|shopping,loja,mall|0
+🏣|correio japones|correio,post office|0
+🏤|correio|correio,post office|0
+🏥|hospital|hospital,saude|0
+🏦|banco|banco,dinheiro,bank|0
+🏨|hotel|hotel,hospedagem|0
+🏪|loja de conveniencia|loja,conveniencia,store|0
+🏫|escola|escola,colégio,school|0
+🏩|hotel romantico|hotel,motel|0
+💒|capela de casamento|casamento,capela,wedding|0
+🏛️|predio classico|museu,arquitetura,classical building|0
+⛪|igreja|igreja,capela,church|0
+🕌|mesquita|mesquita,islam,mosque|0
+🕍|sinagoga|sinagoga,synagogue|0
+🛕|templo hindu|templo,hindoismo,temple|0
+🕋|caaba|caaba,meca,kaaba|0
+⛩️|santuario xintoista|templo,japao,shrine|0
+🛤️|trilho de trem|trilho,trem,railway|0
+🛣️|rodovia|estrada,rodovia,highway|0
+🗾|mapa do japao|japao,mapa,japan|0
+🌅|nascer do sol|amanhecer,sol,sunrise|0
+🌄|sol nascendo entre montanhas|amanhecer,montanha,sunrise|0
+🌠|estrela cadente|cadente,desejo,shooting star|0
+🌌|via lactea|galaxia,estrelas,milky way|0
+🌉|ponte a noite|ponte,noite,bridge|0
+🌁|ponte na neblina|ponte,neblina,fog|0
+🌍|globo mostrando europa|terra,mundo,globe,earth|0
+🌎|globo mostrando america|terra,america,globe|0
+🌏|globo mostrando asia|terra,asia,globe|0
+🌕|lua cheia|lua,cheia,full moon|0
+🌙|lua crescente|lua,noite,crescent moon|0
+⭐|estrela|estrela,favorito,star|0
+🌧️|chuva|chuva,nublado,rain|0
+⛅|sol entre nuvens|sol,nublado,cloud|0
+☀️|sol|sol,calor,sun|0
+🌈|arco-iris|arco iris,chuva,rainbow|0
+❄️|floco de neve|neve,gelo,snow|0
+🔥|fogo|fogo,quente,fire|0
+💧|gota|agua,gota,drop|0
+🌊|onda do mar|onda,mar,wave|0
+# objetos
+⌚|relogio de pulso|relogio,watch,tempo|0
+📱|celular|celular,smartphone,telefone,phone|0
+📲|celular com seta|celular,mensagem,phone|0
+💻|notebook|laptop,computador,notebook|0
+⌨️|teclado|teclado,digitacao,keyboard|0
+🖥️|monitor|computador,tela,desktop|0
+🖨️|impressora|impressora,printer|0
+🖱️|mouse de computador|mouse,computador|0
+🖲️|trackball|trackball,mouse|0
+🕹️|joystick|jogo,controle,joystick|0
+💽|minidisc|disco,mídia,disk|0
+💾|disquete|disquete,salvar,floppy|0
+💿|cd|cd,disco|0
+📀|dvd|dvd,disco|0
+📼|fita vhs|vhs,fita,tape|0
+📷|camera|camera,foto,photograph|0
+📸|camera com flash|camera,flash,foto|0
+📹|filmadora|filmar,video,camcorder|0
+🎥|camera de cinema|cinema,filme,movie camera|0
+📽️|projetor|filme,projetor,projector|0
+🎞️|fotogramas de filme|filme,film,frames|0
+📞|telefone|telefone,ligacao,telephone|0
+☎️|telefone fixo|telefone,fixo,phone|0
+📟|pager|pager,bip|0
+📠|fax|fax,fac-simile,fax machine|0
+📺|televisao|tv,televisao,television|0
+📻|radio|radio,musica|0
+🎙️|microfone de estudio|microfone,estudio,studio|0
+🎚️|controle deslizante|audio,slider|0
+🎛️|botoes de controle|audio,knobs|0
+🧱|tijolo|tijolo,parede,brick|0
+💡|lampada|lampada,ideia,bulb|0
+🔦|lanterna|lanterna,luz,flashlight|0
+🕯️|vela|vela,luz,candle|0
+🪔|lampada de oleo|oleo,lampada,diya|0
+🧯|extintor|extintor,incendio,extinguisher|0
+🛢️|tambor de oleo|oleo,barril,oil|0
+💸|dinheiro voando|dinheiro,gasto,money|0
+💵|nota de dolar|dinheiro,dolar,money|0
+💰|saco de dinheiro|dinheiro,riqueza,money bag|0
+💳|cartao de credito|cartao,credito,credit card|0
+🧾|recibo|recibo,nota,receipt|0
+💎|diamante|diamante,joia,diamond|0
+⚖️|balanca|justica,equilibrio,balance|0
+🪜|escada|escada,stairs|0
+🧰|caixa de ferramentas|ferramentas,toolbox|0
+🪛|chave de fenda|ferramenta,screwdriver|0
+🔧|chave inglesa|ferramenta,chave,wrench|0
+🔨|martelo|martelo,ferramenta,hammer|0
+⚒️|martelo e picareta|ferramenta,hammer pick|0
+🛠️|ferramentas|ferramenta,tools|0
+⛏️|picareta|mineirar,pick|0
+🔩|parafuso|parafuso,porca,screw|0
+⚙️|engrenagem|engrenagem,config,gear|0
+🧲|ima|ima,magnetismo,magnet|0
+🔫|revolver|arma,revólver,gun|0
+💣|bomba|bomba,explosao,bomb|0
+🪓|machado|machado,axe|0
+🗡️|adaga|faca,espada,dagger|0
+⚔️|espadas cruzadas|espadas,duelo,swords|0
+🛡️|escudo|escudo,protecao,shield|0
+🚬|cigarro|cigarro,fumar,cigarette|0
+⚰️|caixao|morte,caixao,coffin|0
+🪦|lapide|tumulo,morte,headstone|0
+⚱️|urna funeraria|urna,funeral,urn|0
+🏺|anfora|anfora,vaso,amphora|0
+🔮|bola de cristal|cristal,futuro,crystal ball|0
+📿|terco|reza,contas,beads|0
+🧿|olho grego|amuleto,olho,nazar|0
+💈|poste de barbearia|barbearia,barber|0
+⚗️|alambique|quimica,laboratorio,alembic|0
+🔭|telescopio|telescopio,astronomia,telescope|0
+🔬|microscopio|microscopio,laboratorio,microscope|0
+🩹|curativo|curativo,band aid|0
+🩺|estetoscopio|medico,estetoscopio,stethoscope|0
+🩻|raio x|radiografia,xray|0
+💊|comprimido|remedio,comprimido,pill|0
+💉|seringa|seringa,vacina,syringe|0
+🩸|gota de sangue|sangue,doacao,blood|0
+🧬|dna|genetica,dna|0
+🧫|placa de petri|bacteria,laboratorio|0
+🧪|tubo de ensaio|experimento,quimica,test tube|0
+🌡️|termometro|temperatura,febre,thermometer|0
+🧹|vassoura|limpeza,varrer,broom|0
+🧺|cesto de roupa|cesto,roupa,basket|0
+🧻|papel higienico|papel,banheiro,toilet paper|0
+🚽|vaso sanitario|banheiro,privada,toilet|0
+🚰|agua potavel|agua,torneira,potable|0
+🚿|chuveiro|banho,chuveiro,shower|0
+🛁|banheira|banho,banheira,bathtub|0
+🪥|escova de dentes|dentes,escova,toothbrush|0
+🪒|navalha|barbear,navalha,razor|0
+🧴|frasco de loção|loção,hidratante,lotions|0
+🧷|alfinete de seguranca|alfinete,pin|0
+🧵|linha de costura|linha,costura,thread|0
+🪡|agulha de costura|agulha,costura,needle|0
+🧶|novelo de la|la,trico,yarn|0
+🔑|chave|chave,tranca,key|0
+🗝️|chave antiga|chave,antiga,old key|0
+🔒|cadeado fechado|cadeado,trancado,lock|0
+🔓|cadeado aberto|cadeado,aberto,unlock|0
+📦|caixa|caixa,encomenda,package|0
+📮|caixa de correio|correio,carta,mailbox|0
+📥|caixa de entrada|entrada,inbox|0
+📤|caixa de saida|saida,outbox|0
+✉️|envelope|envelope,carta,email|0
+📩|envelope com seta|email,mensagem,envelope|0
+📃|pagina|documento,pagina,page|0
+📑|paginas marcadas|marcador,abas,bookmarks|0
+📊|grafico de barras|grafico,dados,chart|0
+📈|grafico subindo|crescimento,alta,chart up|0
+📉|grafico caindo|queda,baixa,chart down|0
+📋|prancheta|prancheta,lista,clipboard|0
+📌|tachinha|fixar,pin|0
+📍|marcador de local|mapa,local,location|0
+📎|clipe|anexo,clip|0
+🖇️|clipes|anexos,clips|0
+📏|regua|medir,regua,ruler|0
+📐|esquadro|medir,esquadro,triangle ruler|0
+✂️|tesoura|tesoura,cortar,scissors|0
+🗃️|arquivo de pastas|arquivo,archive|0
+🗄️|armario de arquivos|arquivo,gaveta,file cabinet|0
+🗑️|lixeira|lixo,deletar,trash|0
+🔏|cadeado com caneta|assinatura,privado,lock|0
+🔐|cadeado com chave|seguranca,seguro,secure|0
+# simbolos
+🔇|alto-falante mudo|mudo,silencio,mute|0
+🔈|alto-falante com volume baixo|som,volume,speaker|0
+🔉|alto-falante com volume medio|som,volume|0
+🔊|alto-falante com volume alto|som,volume,loud|0
+📢|megafone|anuncio,megafone,loudspeaker|0
+📣|corneta de torcida|torcida,megaphone|0
+📯|corneta postal|buzina,horn|0
+🔔|sino|sino,notificacao,bell|0
+🔕|sino cortado|silencio,mudo,bell off|0
+🎵|nota musical|musica,nota,music|0
+🎶|notas musicais|musica,notas,notes|0
+💹|grafico subindo com iene|bolsa,mercado,chart|0
+♾️|infinito|infinito,eternidade,infinity|0
+♻️|simbolo de reciclagem|reciclagem,reciclar,recycle|0
+⚜️|flor de lis|flor de lis,heraldica,fleur|0
+🔱|tridente|tridente,poseidon,trident|0
+📛|cracha de nome|cracha,nome,badge|0
+🔰|simbolo de iniciante|iniciante,novato|0
+⭕|circulo vazado|circulo,correto,circle|0
+✅|marca de verificacao branca|check,ok,certo,done|0
+☑️|caixa marcada|check,marcado,checked|0
+✔️|marca de verificacao|check,ok,certo,check mark|0
+❌|xis vermelho|erro,nao,x,cross,error|0
+❎|xis em caixa|erro,negativo,x|0
+➕|sinal de mais|mais,soma,plus,add|0
+➖|sinal de menos|menos,subtracao,minus|0
+➗|sinal de divisao|divisao,dividir,divide|0
+🟰|sinal de igual|igual,igualdade,equals|0
+✖️|sinal de multiplicacao|multiplicar,x,multiply|0
+💲|cifrao|dolar,dinheiro,dollar|0
+💱|troca de moeda|cambio,moeda,currency|0
+™️|marca registrada|marca,tm,trademark|0
+©️|direitos autorais|copyright,direitos|0
+®️|marca registrada oficial|registrada,registered|0
+〰️|linha ondulada|ondulada,tracejado,wavy|0
+➰|laco ondulado|curva,laco,loop|0
+➿|laco duplo|lacos,loop|0
+🔚|seta final|fim,end|0
+🔙|seta de volta|voltar,back|0
+🔛|seta "on"|on,ligado|0
+🔜|seta "soon"|em breve,soon|0
+🔝|seta para o topo|topo,top|0
+🛐|local de culto|culto,oracao,worship|0
+⚛️|simbolo do atomo|atomo,ciencia,atom|0
+🕉️|om|om,hinduismo|0
+✡️|estrela de david|judaismo,estrela,star of david|0
+☸️|roda do dharma|budismo,dharma|0
+☯️|yin yang|yin yang,equilibrio,taoismo|0
+✝️|cruz latina|cruz,cristianismo,cross|0
+☦️|cruz ortodoxa|cruz,ortodoxa|0
+☪️|lua e estrela|islam,crescente|0
+☮️|simbolo da paz|paz,peace|0
+🕎|menora|judaica,menorah|0
+🔯|estrela de seis pontas|estrela,star|0
+♈|aries|signo,aries|0
+♉|touro|signo,touro,taurus|0
+♊|gemeos|signo,gemeos,gemini|0
+♋|cancer|signo,cancer|0
+♌|leao|signo,leao,leo|0
+♍|virgem|signo,virgem,virgo|0
+♎|libra|signo,libra|0
+♏|escorpiao|signo,escorpiao,scorpio|0
+♐|sagitario|signo,sagitario,sagittarius|0
+♑|capricornio|signo,capricornio,capricorn|0
+♒|aquario|signo,aquario,aquarius|0
+♓|peixes|signo,peixes,pisces|0
+⛎|ofiuco|signo,ofiuco,ophiuchus|0
+🔀|setas cruzadas|embaralhar,shuffle|0
+🔁|seta circular|repetir,loop,repeat|0
+🔂|repetir uma vez|repetir,repeat one|0
+▶️|botao de play|play,tocar,reproduzir|0
+⏩|avancar rapido|avancar,fast forward|0
+⏭️|proxima faixa|proxima,next|0
+⏯️|play ou pause|play,pause|0
+◀️|botao de voltar|voltar,back|0
+⏪|retroceder|retroceder,rewind|0
+⏮️|faixa anterior|anterior,previous|0
+🔼|botao para cima|cima,up|0
+⏫|seta dupla para cima|rapido,cima,fast up|0
+🔽|botao para baixo|baixo,down|0
+⏬|seta dupla para baixo|rapido,baixo,fast down|0
+⏸️|botao de pausa|pausa,pause|0
+⏹️|botao de parar|parar,stop|0
+⏺️|botao de gravar|gravar,record|0
+⏏️|botao de ejetar|ejetar,eject|0
+🎦|simbolo de cinema|cinema,filme|0
+🔅|brilho baixo|brilho,luz,dim|0
+🔆|brilho alto|brilho,luz,bright|0
+📶|barras de sinal|sinal,conexao,signal|0
+📳|modo vibracao|vibrar,vibration|0
+📴|celular desligado|desligado,off|0
+♀️|simbolo feminino|feminino,mulher,female|0
+♂️|simbolo masculino|masculino,homem,male|0
+⚧️|simbolo transgenero|transgenero,transgender|0
+⚕️|simbolo da medicina|medicina,saude,medical|0
+✳️|asterisco de oito pontas|asterisco,eight spoke|0
+❇️|brilho|brilho,sparkle|0
+‼️|exclamacao dupla|exclamacao,atencao,double|0
+⁉️|interrogacao e exclamacao|duvida,exclamacao,interrobang|0
+❓|interrogacao vermelha|duvida,pergunta,question|0
+❔|interrogacao branca|duvida,question|0
+❕|exclamacao branca|exclamacao,exclamation|0
+❗|exclamacao vermelha|exclamacao,atencao,exclamation|0
+〽️|marca de alternancia|alternancia,mark|0
+⚠️|sinal de aviso|aviso,atencao,warning|0
+🚸|criancas atravessando|transito,pedestre,children|0
+🚻|banheiros|banheiro,restroom|0
+🚹|banheiro masculino|banheiro,homens,men|0
+🚺|banheiro feminino|banheiro,mulheres,women|0
+🚼|simbolo de bebe|bebe,baby|0
+🆚|versus|versus,vs|0
+🆕|novo|novo,new|0
+🆓|gratis|gratis,free|0
+🆒|legal|cool,legal|0
+🆙|para cima|up,subir|0
+🆗|ok|ok,certo|0
+🆖|sem chance|nao,ng|0
+🅰️|tipo sanguineo a|sangue,a,blood type|0
+🅱️|tipo sanguineo b|sangue,b|0
+🆎|tipo sanguineo ab|sangue,ab|0
+🆑|limpar|limpar,cl|0
+🅾️|tipo sanguineo o|sangue,o|0
+🆘|socorro|ajuda,sos,help|0
+🆔|identidade|id,identidade|0
+🔞|proibido para menores|18,adulto,no one under|0
+📵|sem celular|celular,proibido,no phones|0
+🚭|proibido fumar|fumar,cigarro,no smoking|0
+⛔|entrada proibida|proibido,no entry|0
+🚫|proibido|proibido,nada,no|0
+➡️|seta para a direita|direita,seta,right|0
+⬅️|seta para a esquerda|esquerda,seta,left|0
+⬆️|seta para cima|cima,seta,up|0
+⬇️|seta para baixo|baixo,seta,down|0
+↗️|seta para cima e direita|diagonal,seta|0
+↘️|seta para baixo e direita|diagonal,seta|0
+↙️|seta para baixo e esquerda|diagonal,seta|0
+↖️|seta para cima e esquerda|diagonal,seta|0
+↕️|seta para cima e baixo|vertical,seta|0
+↔️|seta para esquerda e direita|horizontal,seta|0
+↩️|seta curvada a esquerda|voltar,reply|0
+↪️|seta curvada a direita|encaminhar,forward|0
+⤴️|seta curvada para cima|subir,curve up|0
+⤵️|seta curvada para baixo|descer,curve down|0
+🔃|setas em circulo|atualizar,refresh|0
+🔄|setas girando|atualizar,sincronizar,refresh|0
+Ⓜ️|letra m em circulo|metro,m|0
+🈁|botao "aqui"|aqui,japones|0
+💠|losango com ponto|losango,diamond|0
+🔘|botao de radio|radio,botao|0
+🔴|circulo vermelho|vermelho,red|0
+🟠|circulo laranja|laranja,orange|0
+🟡|circulo amarelo|amarelo,yellow|0
+🟢|circulo verde|verde,green|0
+🔵|circulo azul|azul,blue|0
+🟣|circulo roxo|roxo,purple|0
+🟤|circulo marrom|marrom,brown|0
+⚫|circulo preto|preto,black|0
+⚪|circulo branco|branco,white|0
+🟥|quadrado vermelho|vermelho,red|0
+🟧|quadrado laranja|laranja,orange|0
+🟨|quadrado amarelo|amarelo,yellow|0
+🟩|quadrado verde|verde,green|0
+🟦|quadrado azul|azul,blue|0
+🟪|quadrado roxo|roxo,purple|0
+🟫|quadrado marrom|marrom,brown|0
+⬛|quadrado preto|preto,black|0
+⬜|quadrado branco|branco,white|0
+◼️|quadrado preto medio|preto,black|0
+◻️|quadrado branco medio|branco,white|0
+◾|quadrado preto pequeno|preto,black|0
+◽|quadrado branco pequeno|branco,white|0
+🔶|losango laranja grande|laranja,diamond|0
+🔷|losango azul grande|azul,diamond|0
+🔸|losango laranja pequeno|laranja,diamond|0
+🔹|losango azul pequeno|azul,diamond|0
+🔺|triangulo vermelho para cima|aviso,seta,red triangle|0
+🔻|triangulo vermelho para baixo|seta,red triangle|0
+# bandeiras
+🇧🇷|bandeira do Brasil|brasil,brazil,br,bandeira|0
+🇵🇹|bandeira de Portugal|portugal,pt|0
+🇺🇸|bandeira dos Estados Unidos|eua,estados unidos,usa,us|0
+🇬🇧|bandeira do Reino Unido|reino unido,inglaterra,uk,gb|0
+🇪🇸|bandeira da Espanha|espanha,es,spain|0
+🇫🇷|bandeira da Franca|franca,fr,france|0
+🇩🇪|bandeira da Alemanha|alemanha,de,germany|0
+🇮🇹|bandeira da Italia|italia,it,italy|0
+🇳🇱|bandeira dos Paises Baixos|holanda,paises baixos,nl|0
+🇧🇪|bandeira da Belgica|belgica,be,belgium|0
+🇨🇭|bandeira da Suica|suica,ch,switzerland|0
+🇦🇹|bandeira da Austria|austria,at|0
+🇸🇪|bandeira da Suecia|suecia,se,sweden|0
+🇳🇴|bandeira da Noruega|noruega,no,norway|0
+🇩🇰|bandeira da Dinamarca|dinamarca,dk,denmark|0
+🇫🇮|bandeira da Finlandia|finlandia,fi|0
+🇮🇪|bandeira da Irlanda|irlanda,ie,ireland|0
+🇵🇱|bandeira da Polonia|polonia,pl,poland|0
+🇷🇺|bandeira da Russia|russia,ru|0
+🇺🇦|bandeira da Ucrania|ucrania,ua,ukraine|0
+🇹🇷|bandeira da Turquia|turquia,tr,turkey|0
+🇬🇷|bandeira da Grecia|grecia,gr,greece|0
+🇯🇵|bandeira do Japao|japao,jp,japan|0
+🇨🇳|bandeira da China|china,cn|0
+🇰🇷|bandeira da Coreia do Sul|coreia,coreia do sul,kr,korea|0
+🇮🇳|bandeira da India|india,in|0
+🇮🇩|bandeira da Indonesia|indonesia,id|0
+🇵🇭|bandeira das Filipinas|filipinas,ph,philippines|0
+🇻🇳|bandeira do Vietna|vietna,vietnam,vn|0
+🇹🇭|bandeira da Tailandia|tailandia,th,thailand|0
+🇲🇽|bandeira do Mexico|mexico,mx|0
+🇦🇷|bandeira da Argentina|argentina,ar|0
+🇨🇱|bandeira do Chile|chile,cl|0
+🇨🇴|bandeira da Colombia|colombia,co|0
+🇵🇪|bandeira do Peru|peru,pe|0
+🇺🇾|bandeira do Uruguai|uruguai,uy,uruguay|0
+🇵🇾|bandeira do Paraguai|paraguai,py,paraguay|0
+🇧🇴|bandeira da Bolivia|bolivia,bo|0
+🇻🇪|bandeira da Venezuela|venezuela,ve|0
+🇪🇨|bandeira do Equador|equador,ec,ecuador|0
+🇨🇦|bandeira do Canada|canada,ca|0
+🇦🇺|bandeira da Australia|australia,au|0
+🇳🇿|bandeira da Nova Zelandia|nova zelandia,nz,new zealand|0
+🇿🇦|bandeira da Africa do Sul|africa do sul,za,south africa|0
+🇪🇬|bandeira do Egito|egito,eg,egypt|0
+🇳🇬|bandeira da Nigeria|nigeria,ng|0
+🇲🇦|bandeira do Marrocos|marrocos,ma,morocco|0
+🇮🇱|bandeira de Israel|israel,il|0
+🇸🇦|bandeira da Arabia Saudita|arabia saudita,sa,saudi|0
+🇦🇪|bandeira dos Emirados Arabes|emirados,ae,uae|0
+🇸🇬|bandeira de Cingapura|cingapura,singapura,sg,singapore|0
+🇲🇾|bandeira da Malasia|malasia,my,malaysia|0
+🇨🇺|bandeira de Cuba|cuba,cu|0
+🏁|bandeira quadriculada|corrida,chegada,chequered flag|0
+🏳️|bandeira branca|paz,rendicao,white flag|0
+🏴|bandeira preta|preta,black flag|0
+🏳️‍🌈|bandeira do arco-iris|lgbt,orgulho,pride,rainbow|0
+🏴‍☠️|bandeira pirata|pirata,pirate|0

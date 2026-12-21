@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Emoji panel: category labels, search and empty states. -->
+    <string name="emoji_search_hint">Search emoji</string>
+    <string name="emoji_cat_recents">Recent</string>
+    <string name="emoji_cat_faces">Smileys</string>
+    <string name="emoji_cat_people">People</string>
+    <string name="emoji_cat_nature">Animals</string>
+    <string name="emoji_cat_food">Food</string>
+    <string name="emoji_cat_activity">Activity</string>
+    <string name="emoji_cat_travel">Travel</string>
+    <string name="emoji_cat_objects">Objects</string>
+    <string name="emoji_cat_symbols">Symbols</string>
+    <string name="emoji_cat_flags">Flags</string>
+    <string name="emoji_empty_recents">No recent emoji yet</string>
+    <string name="emoji_empty_search">No emoji found</string>
+    <string name="emoji_empty_loading">Loading emojis…</string>
+    <string name="emoji_empty_failed">Could not load emojis</string>
+    <string name="emoji_skin_tone">Skin tone</string>
+    <string name="emoji_insert_desc">Insert %1$s</string>
+</resources>

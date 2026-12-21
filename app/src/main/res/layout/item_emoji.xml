@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+    One emoji cell: 48dp tall (thumb=friendly), 26sp glyph, no padding so the glyph stays big.
+    The ripple and the text colour are applied in code because they depend on the live theme.
+-->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/emoji_item"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:clickable="true"
+    android:focusable="false"
+    android:gravity="center"
+    android:includeFontPadding="false"
+    android:longClickable="true"
+    android:textSize="26sp" />

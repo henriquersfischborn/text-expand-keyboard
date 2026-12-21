@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Permissions are deliberately minimal.
+        * VIBRATE: key-press haptics (the only permission the keyboard needs).
+        There is NO INTERNET permission: the keyboard cannot open a socket even if it tried.
+        There is NO RECORD_AUDIO: voice input is delegated to an installed voice IME.
+        There is NO accessibility service of any kind.
+    -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application
+        android:name=".ExpansorApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Expansor">
+
+        <!--
+            singleTask: the keyboard opens this activity with FLAG_ACTIVITY_NEW_TASK naming a
+            screen in EXTRA_SCREEN. Under the standard launch mode, launching an activity that is
+            already open only brings its task to the front and drops the intent, so the user would
+            land on whatever screen was left open. singleTask keeps one instance and always routes
+            the new intent through onNewIntent (MainActivity honours it on both paths).
+        -->
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Expansor"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".ime.ExpansorIme"
+            android:exported="true"
+            android:label="@string/ime_name"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method" />
+        </service>
+    </application>
+</manifest>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Expansor</string>
+    <string name="ime_name">Expansor</string>
+    <string name="subtype_pt_br">Portuguese (Brazil)</string>
+    <string name="subtype_en">English (US)</string>
+</resources>
