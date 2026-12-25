@@ -114,6 +114,29 @@ class MotorDeDigitacao(
     private var travamentoDeMaiusculas = false
 
     /**
+     * O usuário pediu explicitamente minúscula neste ponto, contra a capitalização automática.
+     *
+     * Sem isto, o início de um campo e o começo de uma frase não tinham saída: a regra automática
+     * pintava as teclas em maiúscula e `shiftTocado()` só sabia *acrescentar* shift manual, então o
+     * toque não mudava nada na tela e a primeira letra saía maiúscula de qualquer jeito.
+     *
+     * Vale só para a posição atual: qualquer edição ou movimento de cursor a apaga
+     * ([atualizarContexto]), porque a regra é recalculada do zero para o texto novo.
+     */
+    private var capitalizacaoAutomaticaSuprimida = false
+
+    /**
+     * O último toque no shift deixou o shift **desligado**, e nada aconteceu desde então.
+     *
+     * É o que faz dois toques rápidos travarem as maiúsculas também quando o primeiro deles estava
+     * apagando a capitalização automática, e não armando shift — no início da frase não existe
+     * "armar", já está armado. Qualquer edição apaga o sinal ([atualizarContexto]), senão um toque
+     * no shift, uma letra digitada e um toque de novo (tudo dentro da janela de 400 ms) travariam
+     * as maiúsculas sem o usuário ter pedido.
+     */
+    private var ultimoToqueDesligouShift = false
+
+    /**
      * Instante do último toque no shift, para o toque duplo que liga o travamento.
      *
      * Zero significa "nenhum toque ainda": o intervalo calculado a partir dele é maior que
@@ -166,6 +189,8 @@ class MotorDeDigitacao(
         ultimaCorrecao = null
         shiftPressionado = false
         travamentoDeMaiusculas = false
+        capitalizacaoAutomaticaSuprimida = false
+        ultimoToqueDesligouShift = false
         instanteDoUltimoToqueDeShift = 0L
         ouvinte.acaoDoEditorAlterada(if (perfilDoCampo.semAcaoDeEnter) 0 else perfilDoCampo.identificadorDeAcao)
         atualizarContexto()
@@ -540,48 +565,88 @@ class MotorDeDigitacao(
      * maiúscula; um segundo toque logo em seguida trava as maiúsculas; um toque com o travamento
      * ligado desliga.
      *
+     * O ciclo age sobre o que está **na tela**, e não só sobre o shift manual. Quando é a
+     * capitalização automática que está pintando as teclas — campo vazio, depois de um ponto
+     * final —, o primeiro toque é o "não quero maiúscula aqui": ele apaga a automática
+     * ([capitalizacaoAutomaticaSuprimida]) e o texto começa em minúscula. Antes o toque não tinha
+     * como desfazer a automática, e o começo de uma frase era uma maiúscula obrigatória.
+     *
      * O segundo toque só trava vindo dentro de [JANELA_DO_TOQUE_DUPLO_MS]. Antes, dois toques com
-     * qualquer distância entre eles travavam, e quem tocasse de novo por não ter visto nada mudar —
-     * no início de uma frase a capitalização automática já pinta as teclas em maiúscula — caía no
-     * travamento e via a frase inteira em maiúscula: o "shift de uma letra" parecia caps lock
-     * ligado (BUG-054).
+     * qualquer distância entre eles travavam, e quem tocasse de novo por não ter visto nada mudar
+     * caía no travamento e via a frase inteira em maiúscula: o "shift de uma letra" parecia caps
+     * lock ligado (BUG-054).
      */
     fun shiftTocado() {
         val agora = relogio()
         val intervalo = agora - instanteDoUltimoToqueDeShift
+        val dentroDaJanela = intervalo in 0..JANELA_DO_TOQUE_DUPLO_MS
+        val desligadoNoToqueAnterior = dentroDaJanela && ultimoToqueDesligouShift
         instanteDoUltimoToqueDeShift = agora
+        val automaticaPintando = capitalizacaoAutomaticaAtiva()
+
         when {
             travamentoDeMaiusculas -> {
                 travamentoDeMaiusculas = false
                 shiftPressionado = false
+                // Desligar a trava também desliga a automática quando ela é quem pinta, senão no
+                // início da frase as teclas voltariam acesas no mesmo quadro e o toque pareceria
+                // não ter feito nada.
+                capitalizacaoAutomaticaSuprimida = regraDeCapitalizacaoAutomatica()
             }
-            shiftPressionado && intervalo in 0..JANELA_DO_TOQUE_DUPLO_MS -> {
+            shiftPressionado && dentroDaJanela -> {
                 shiftPressionado = false
                 travamentoDeMaiusculas = true
+                capitalizacaoAutomaticaSuprimida = false
             }
+            // Dois toques rápidos com o shift já desligado pelo primeiro também travam: é o gesto
+            // do início de frase — o primeiro toque apaga a automática, o segundo, rápido, trava.
+            desligadoNoToqueAnterior -> {
+                shiftPressionado = false
+                travamentoDeMaiusculas = true
+                capitalizacaoAutomaticaSuprimida = false
+            }
+            // Toque fora do prazo com o shift armado: desarma — o "toquei sem querer". Se a
+            // automática voltaria a pintar a letra aqui, ela também fica apagada: sem isso o
+            // desarme não teria efeito nenhum na tela.
+            shiftPressionado -> {
+                shiftPressionado = false
+                capitalizacaoAutomaticaSuprimida = regraDeCapitalizacaoAutomatica()
+            }
+            // Só a automática está pintando: este toque é o "esta letra quero minúscula".
+            automaticaPintando -> capitalizacaoAutomaticaSuprimida = true
             else -> {
-                // Um toque fora do prazo com o shift já armado o desarma: é o "toquei sem querer".
-                shiftPressionado = !shiftPressionado
-                travamentoDeMaiusculas = false
+                shiftPressionado = true
+                capitalizacaoAutomaticaSuprimida = false
             }
         }
+        ultimoToqueDesligouShift = !shiftAtivo
         emitirEstadoDeMaiusculas()
     }
 
     fun redefinirShift() {
-        if (shiftPressionado || travamentoDeMaiusculas) {
+        if (shiftPressionado || travamentoDeMaiusculas || capitalizacaoAutomaticaSuprimida) {
             shiftPressionado = false
             travamentoDeMaiusculas = false
+            capitalizacaoAutomaticaSuprimida = false
+            ultimoToqueDesligouShift = false
             emitirEstadoDeMaiusculas()
         }
     }
 
-    private fun capitalizacaoAutomaticaAtiva(): Boolean {
+    /**
+     * A regra automática, sem considerar o pedido do usuário: é a pergunta "a próxima letra
+     * *deveria* sair maiúscula neste ponto do texto?". Quem decide se ela vale agora é
+     * [capitalizacaoAutomaticaAtiva].
+     */
+    private fun regraDeCapitalizacaoAutomatica(): Boolean {
         val c = configuracoes()
         if (!c.capitalizacaoAutomatica) return false
         if (perfil.seguro || perfil.numerico || perfil.ehUri || perfil.ehEmail) return false
         return RegrasDeTexto.deveCapitalizarProxima(contextoAntes)
     }
+
+    private fun capitalizacaoAutomaticaAtiva(): Boolean =
+        !capitalizacaoAutomaticaSuprimida && regraDeCapitalizacaoAutomatica()
 
     private fun emitirEstadoDeMaiusculas() {
         ouvinte.estadoDeMaiusculasAlterado(
@@ -955,7 +1020,17 @@ class MotorDeDigitacao(
     private fun textoAntes(limite: Int): String = sessao.textoAntesDoCursor(limite)?.toString() ?: ""
 
     private fun atualizarContexto() {
-        contextoAntes = textoAntes(LIMITE_DE_CONTEXTO)
+        val novoContexto = textoAntes(LIMITE_DE_CONTEXTO)
+        // O pedido de minúscula do usuário vale para o ponto onde ele tocou o shift, e o ponto é o
+        // texto antes do cursor. Enquanto esse texto for o mesmo, o toque continua valendo — é o que
+        // impede um informe de seleção redundante do editor (que não mudou nada) de reacender a
+        // capitalização automática entre o toque no shift e a letra. Quando o texto muda, a regra é
+        // recalculada do zero e a automática volta sozinha na frase seguinte.
+        if (novoContexto != contextoAntes) {
+            capitalizacaoAutomaticaSuprimida = false
+            ultimoToqueDesligouShift = false
+        }
+        contextoAntes = novoContexto
     }
 
     private fun sincronizarCursor() {

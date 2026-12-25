@@ -95,10 +95,30 @@ class TesteDoInterpretadorDeVariaveis {
     fun `o nome do dia e a saudacao sao localizados`() {
         val pt = InterpretadorDeVariaveis.valoresIntegradosPara(agora, "pt_BR")
         assertEquals("Terça-feira", pt["dia_semana"])
-        assertEquals("Boa tarde", pt["saudacao"])
+        assertEquals("boa tarde", pt["saudacao"])
         val en = InterpretadorDeVariaveis.valoresIntegradosPara(agora, "en_US")
         assertEquals("Tuesday", en["dia_semana"])
-        assertEquals("Good afternoon", en["saudacao"])
+        assertEquals("good afternoon", en["saudacao"])
+    }
+
+    @Test
+    fun `a saudacao automatica sai em caixa baixa nos tres periodos`() {
+        // A saudação é um fragmento que o autor do comando encaixa onde quiser; o uso mais comum
+        // é no meio da frase ("Oi, {{saudacao}}!"). Com maiúscula fixa, "Oi, Boa tarde!" só podia
+        // ser escrito à mão, sem a variável automática.
+        val porHora = listOf(6 to "bom dia", 14 to "boa tarde", 22 to "boa noite")
+        for ((hora, esperado) in porHora) {
+            val valores = InterpretadorDeVariaveis.valoresIntegradosPara(
+                LocalDateTime.of(2026, 3, 10, hora, 0),
+                "pt_BR"
+            )
+            assertEquals("às $hora", esperado, valores["saudacao"])
+        }
+        val emIngles = InterpretadorDeVariaveis.valoresIntegradosPara(
+            LocalDateTime.of(2026, 3, 10, 14, 0),
+            "en_US"
+        )
+        assertEquals("good afternoon", emIngles["saudacao"])
     }
 
     @Test

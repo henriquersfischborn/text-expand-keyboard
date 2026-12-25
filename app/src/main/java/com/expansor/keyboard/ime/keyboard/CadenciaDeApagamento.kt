@@ -48,11 +48,17 @@ class CadenciaDeApagamento {
         const val INTERVALO_DO_CARACTERE_MS = 55L
 
         /**
-         * Cadência da fase de palavra. Mais lenta de propósito: cada tique custa uma leitura do
-         * campo para achar a palavra anterior e uma exclusão, e disparar isso a 55 ms inundaria a
-         * `InputConnection` — que é um IPC — sem apagar mais rápido do que o olho acompanha.
+         * Cadência da fase de palavra. Mais lenta que a de caractere de propósito: cada tique custa
+         * uma leitura do campo para achar a palavra anterior e uma exclusão por IPC.
+         *
+         * Era 180 ms, e a essa altura o gesto parecia arrastado: como cada tique já leva uma palavra
+         * inteira, o atraso do IPC se soma ao intervalo e o que se vê na tela são saltos espaçados,
+         * não apagamento contínuo. A 120 ms o texto some numa cadência que o olho acompanha, e ainda
+         * sobra folga para a leitura + exclusão de cada palavra caberem entre dois tiques. Abaixo de
+         * ~90 ms as duas coisas se atropelam: o tique seguinte chega antes de o campo responder ao
+         * anterior, e a exclusão passa a trabalhar com texto velho (pulando ou comendo palavras).
          */
-        const val INTERVALO_DA_PALAVRA_MS = 180L
+        const val INTERVALO_DA_PALAVRA_MS = 120L
 
         /**
          * Tiques de caractere antes de trocar para palavra: 10 × 55 ms ≈ 550 ms, então a troca
@@ -60,7 +66,7 @@ class CadenciaDeApagamento {
          */
         const val REPETICOES_POR_CARACTERE = 10
 
-        /** Teto de tiques, caractere e palavra somados (≈ 35 s de dedo parado). */
+        /** Teto de tiques, caractere e palavra somados (≈ 24 s de dedo parado). */
         const val MAXIMO_DE_REPETICOES = 200
     }
 }

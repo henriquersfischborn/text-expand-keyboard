@@ -28,6 +28,8 @@ data class EspecificacaoDeVariavel(
  *  * `{{ nome }}`          -> espaços em volta do nome são ignorados.
  *  * `{{data}}`, `{{hora}}`, `{{ano}}`, `{{dia_semana}}`, `{{data_hora}}`, `{{saudacao}}`
  *                          -> resolvidas automaticamente pelo teclado, nunca perguntadas.
+ *    Um nome reservado nunca é perguntado ao usuário; para ter uma saudação escolhida por ele,
+ *    use outro nome (`{{tratamento=bom dia}}`).
  *  * Qualquer coisa que não case com a gramática de nome fica intocada, para que um `{{`
  *    literal no texto sobreviva.
  *
@@ -146,10 +148,14 @@ object InterpretadorDeVariaveis {
         val horaFormatada = DateTimeFormatter.ofPattern("HH:mm", localidade).format(agora)
         val nomeDoDia = agora.dayOfWeek.getDisplayName(TextStyle.FULL, localidade)
             .replaceFirstChar { if (it.isLowerCase()) it.titlecase(localidade) else it.toString() }
+        // Saudação em caixa baixa de propósito: ela é um fragmento que o autor do comando encaixa
+        // onde quiser, e o uso mais comum é no meio da frase ("Oi, {{saudacao}}!"). Com maiúscula
+        // fixa, o comando só ficava correto no começo do texto; quem precisa de "Bom dia" no
+        // início da frase capitaliza no próprio corpo do comando.
         val saudacao = when (agora.hour) {
-            in 5..11 -> if (localidade == Locale.US) "Good morning" else "Bom dia"
-            in 12..17 -> if (localidade == Locale.US) "Good afternoon" else "Boa tarde"
-            else -> if (localidade == Locale.US) "Good evening" else "Boa noite"
+            in 5..11 -> if (localidade == Locale.US) "good morning" else "bom dia"
+            in 12..17 -> if (localidade == Locale.US) "good afternoon" else "boa tarde"
+            else -> if (localidade == Locale.US) "good evening" else "boa noite"
         }
         val dataPrincipal = if (localidade == Locale.US) dataEmIngles else data
         return mapOf(

@@ -370,11 +370,95 @@ class TesteDoMotorDeDigitacao {
         assertFalse("mas isso não é o shift do usuário", b.ouvinte.momentaneaAtiva)
 
         b.motor.shiftTocado()
-        assertTrue("o toque do usuário precisa ser visível", b.ouvinte.momentaneaAtiva)
+        assertFalse("o toque do usuário precisa ser visível: aqui ele apaga a automática", b.ouvinte.maiusculasAtivas)
+        assertFalse("e ainda não é o shift de uma letra", b.ouvinte.momentaneaAtiva)
+        assertFalse(b.ouvinte.travamentoAtivo)
+
+        b.relogioFalso += MotorDeDigitacao.JANELA_DO_TOQUE_DUPLO_MS + 150
+        b.motor.shiftTocado()
+        assertTrue("um toque separado do outro é que arma uma letra maiúscula", b.ouvinte.momentaneaAtiva)
         assertFalse(b.ouvinte.travamentoAtivo)
 
         b.digitar("a")
         assertFalse("o shift de um caractere se apaga depois da letra", b.ouvinte.momentaneaAtiva)
+    }
+
+    /**
+     * O pedido do dono: *"se eu quiser começar o texto com letra minúscula eu não consigo"*.
+     *
+     * A capitalização automática pintava as teclas no início do campo e `shiftTocado()` só sabia
+     * acrescentar shift manual — tocar no shift não mudava nada na tela, e a letra saía maiúscula de
+     * qualquer jeito. O toque agora desfaz a automática naquele ponto.
+     */
+    @Test
+    fun `no inicio do campo o toque no shift comeca o texto em minuscula`() {
+        val b = Bancada(configuracoes = Configuracoes(capitalizacaoAutomatica = true))
+        b.motor.shiftTocado()
+        b.digitar("bom dia")
+        assertEquals("bom dia", b.sessao.texto())
+    }
+
+    @Test
+    fun `depois de um ponto final o toque no shift comeca a frase em minuscula`() {
+        val b = Bancada("Oi. ", configuracoes = Configuracoes(capitalizacaoAutomatica = true))
+        b.motor.shiftTocado()
+        b.digitar("tudo")
+        assertEquals("Oi. tudo", b.sessao.texto())
+    }
+
+    /**
+     * A automática volta na frase seguinte: o pedido de minúscula vale para o ponto onde o shift foi
+     * tocado, não para o resto do texto.
+     */
+    @Test
+    fun `a capitalizacao automatica volta na frase seguinte ao pedido de minuscula`() {
+        val b = Bancada(configuracoes = Configuracoes(capitalizacaoAutomatica = true))
+        b.motor.shiftTocado()
+        // A pontuação inteligente já põe o espaço depois do ponto.
+        b.digitar("bom.")
+        b.digitar("dia")
+        assertEquals("bom. Dia", b.sessao.texto())
+    }
+
+    @Test
+    fun `dois toques rapidos no inicio da frase ligam a trava`() {
+        val b = Bancada(configuracoes = Configuracoes(capitalizacaoAutomatica = true))
+        b.motor.shiftTocado()
+        b.relogioFalso += 120
+        b.motor.shiftTocado()
+        assertTrue(
+            "o primeiro toque apaga a automática; o segundo, rápido, precisa travar as maiúsculas",
+            b.motor.travamentoDeMaiusculasAtivo
+        )
+        b.digitar("abc")
+        assertEquals("ABC", b.sessao.texto())
+    }
+
+    /**
+     * O pedido de minúscula não pode sobreviver à letra digitada: um toque no shift, uma letra e um
+     * toque de novo (tudo dentro da janela de 400 ms) não podem virar caps lock.
+     */
+    @Test
+    fun `digitar uma letra entre dois toques no shift nao liga a trava`() {
+        val b = Bancada(configuracoes = Configuracoes(capitalizacaoAutomatica = true))
+        b.motor.shiftTocado()
+        b.digitar("a")
+        b.relogioFalso += 120
+        b.motor.shiftTocado()
+        assertFalse(
+            "a letra digitada no meio desfaz o toque anterior; o novo toque arma uma letra só",
+            b.motor.travamentoDeMaiusculasAtivo
+        )
+        b.digitar("b")
+        assertEquals("aB", b.sessao.texto())
+    }
+
+    @Test
+    fun `trocar de modo redefine o pedido de minuscula`() {
+        val b = Bancada(configuracoes = Configuracoes(capitalizacaoAutomatica = true))
+        b.motor.shiftTocado()
+        b.motor.redefinirShift()
+        assertTrue("voltar para as letras devolve a decisão à regra automática", b.ouvinte.maiusculasAtivas)
     }
 
     @Test

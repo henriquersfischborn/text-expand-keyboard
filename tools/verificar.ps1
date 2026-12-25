@@ -14,15 +14,15 @@
     Uso:
         .\tools\verificar.ps1                  # testes + testes instrumentados + APK debug
         .\tools\verificar.ps1 -Completo        # inclui assembleRelease (mudou manifesto/dependência)
-        .\tools\verificar.ps1 -MinimoTestes 357
+        .\tools\verificar.ps1 -MinimoTestes 364
 
 .PARAMETER MinimoTestes
-    Contagem mínima de testes JVM. Padrão 357. A contagem não pode cair: se cair, algum teste foi
+    Contagem mínima de testes JVM. Padrão 364. A contagem não pode cair: se cair, algum teste foi
     perdido na mudança.
 #>
 param(
     [switch]$Completo,
-    [int]$MinimoTestes = 357
+    [int]$MinimoTestes = 364
 )
 
 $ErrorActionPreference = 'Stop'

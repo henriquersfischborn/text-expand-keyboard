@@ -185,19 +185,29 @@ diz ao usuário em que modo ele está:
 
 | Estado | Desenho (`IconeDeTecla`) | Como se chega | O que acontece |
 |---|---|---|---|
-| desligado | `SHIFT` — seta em contorno | padrão; também depois do caractere seguinte a um shift de uma letra | tudo em minúscula |
-| **uma letra** | `SHIFT_FILLED` — seta preenchida | **um** toque | a próxima letra sai maiúscula e o shift se apaga |
+| desligado | `SHIFT` — seta em contorno | padrão; também depois do caractere seguinte a um shift de uma letra; e **um** toque quando é a capitalização automática que está pintando as teclas | tudo em minúscula |
+| **uma letra** | `SHIFT_FILLED` — seta preenchida | **um** toque, a partir do estado desligado | a próxima letra sai maiúscula e o shift se apaga |
 | caps lock | `SHIFT_LOCKED` — seta preenchida **com barra embaixo** | **dois toques rápidos** (dentro de `MotorDeDigitacao.JANELA_DO_TOQUE_DUPLO_MS`, 400 ms) | todas as letras saem maiúsculas |
 
 Um segundo toque **depois** da janela desarma o shift em vez de travar. Sem esse prazo, quem
-tocasse de novo — porque no início de uma frase a capitalização automática já desenha as teclas em
-maiúscula e o primeiro toque não muda nada na tela — caía no travamento e via a frase inteira em
-maiúscula. Era o que fazia o shift de uma letra parecer um caps lock ligado (BUG-054).
+tocasse de novo — porque no início de uma frase o primeiro toque não muda mais nada na tela — caía no
+travamento e via a frase inteira em maiúscula. Era o que fazia o shift de uma letra parecer um caps
+lock ligado (BUG-054).
+
+**O ciclo age sobre o que está na tela, não só sobre o shift manual.** No início de um campo ou
+depois de um ponto final é a capitalização automática que desenha as teclas em maiúscula; ali o
+primeiro toque no shift é o *"esta letra quero minúscula"* e apaga a automática naquele ponto
+(`capitalizacaoAutomaticaSuprimida`). Antes esse toque só sabia **acrescentar** shift manual, então
+não havia como começar um texto em minúscula (BUG-071). O pedido vale para o ponto onde o shift foi
+tocado: assim que o texto antes do cursor muda, a regra é recalculada do zero e a capitalização
+automática volta sozinha na frase seguinte. No início da frase, dois toques rápidos continuam
+chegando ao caps lock — o primeiro apaga a automática, o segundo trava.
 
 A capitalização automática e o shift manual são **anunciados em separado** ao `TecladoExpansor`
 (`estadoDeMaiusculasAlterado(maiusculaAtiva, travamentoAtivo, momentaneaAtiva)`): `maiusculaAtiva`
 decide a caixa dos rótulos, e `momentaneaAtiva` escolhe entre `SHIFT` e `SHIFT_FILLED`. Sem essa
-separação o toque do usuário era invisível numa frase que já começava em maiúscula.
+separação, um shift de uma letra seria indistinguível da automática, e o toque que desliga a
+automática seria indistinguível de nada.
 
 E a tecla de letra **sempre manda a letra base** (`AcaoDaTecla.Texto("a")`), mesmo desenhada como
 `A`: quem decide a caixa é o motor, pelo estado dele. Quando a ação carregava a caixa do rótulo,
@@ -211,7 +221,7 @@ o motor não tinha como rebaixar.
 | Destaque da tecla | imediato (repintura síncrona no toque) |
 | Pré-visualização da tecla | aparece no `ACTION_DOWN` |
 | Janela de acentos | abre após **380 ms** de toque contínuo; a seleção só muda quando o dedo sai da casa do popup em que desceu — um tremor não escolhe variante (BUG-064), e soltar sem sair digita a letra base |
-| Repetição do backspace | começa após **420 ms**; os **10 primeiros** tiques apagam **um caractere a cada 55 ms** e, a partir do 11º (≈ **1 s** de dedo parado), cada tique apaga **uma palavra a cada 180 ms**. No máximo 200 tiques, e o toque de soltura **não** apaga outro caractere. Dedo que escorrega para fora e volta **reagenda** a repetição: segurar continua apagando |
+| Repetição do backspace | começa após **420 ms**; os **10 primeiros** tiques apagam **um caractere a cada 55 ms** e, a partir do 11º (≈ **1 s** de dedo parado), cada tique apaga **uma palavra a cada 120 ms**. No máximo 200 tiques, e o toque de soltura **não** apaga outro caractere. Dedo que escorrega para fora e volta **reagenda** a repetição: segurar continua apagando |
 | Cancelamento | arrastar ~0,55 × altura da tecla para fora; **voltar para a tecla antes de soltar rearma o toque**, e a decisão final é do ponto onde o dedo **soltou** |
 | Modo cursor na barra de espaço | ativa ao arrastar **14 dp**; move 1 caractere a cada **9 dp**; se o gesto terminar sem ter movido o cursor, a barra de espaço vale como um toque normal e insere o espaço |
 | Idioma (toque longo no espaço) | 380 ms, sem inserir espaço |
@@ -243,12 +253,15 @@ parágrafo, então o gesto tem duas fases (o mesmo comportamento do Gboard):
 | Fase | Tiques | O que sai | Cadência |
 |---|---|---|---|
 | Caractere | 1º ao 10º | um caractere | 55 ms |
-| Palavra | 11º em diante | a palavra anterior inteira (o espaço que a precede e ela) | 180 ms |
+| Palavra | 11º em diante | a palavra anterior inteira (o espaço que a precede e ela) | 120 ms |
 
 A troca é automática, e acontece em torno de **1 s** de dedo parado (420 ms do atraso inicial +
 10 × 55 ms). A fase de palavra é mais **lenta** por tique, mas leva muito mais texto por segundo; o
 intervalo maior existe porque cada tique custa uma leitura do campo e uma exclusão, e a
-`InputConnection` é um IPC.
+`InputConnection` é um IPC. Ele já foi 180 ms e o gesto parecia arrastado: o custo do IPC se soma ao
+intervalo, então o que se via na tela eram saltos espaçados. A 120 ms ainda sobra folga entre a
+leitura e a exclusão de um tique e o seguinte; abaixo de ~90 ms o tique chega antes de o campo
+responder ao anterior.
 
 A decisão de qual unidade cada tique usa mora em `CadenciaDeApagamento` (`ime/keyboard/`), Kotlin puro
 que a view e `TesteDaCadenciaDeApagamento` compartilham — a view não roda na JVM, então uma regra de

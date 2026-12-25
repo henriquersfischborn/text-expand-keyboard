@@ -13,6 +13,9 @@ Um teclado Android completo (português + inglês, com corretor e sugestões) em
 - **Shift** (`⇧`): um toque deixa a próxima letra maiúscula — o ícone fica **preenchido** e volta ao
   contorno assim que a letra sai. **Dois toques rápidos** ligam o caps lock: o ícone fica preenchido
   **com uma barra embaixo**, e mais um toque desliga.
+  No início do campo e depois de um ponto final o teclado já escreve em maiúscula; ali, **um toque
+  no shift é o "esta letra quero minúscula"** — as teclas voltam a minúsculas e o texto começa em
+  minúscula. O pedido vale só para aquela posição: a maiúscula automática volta na frase seguinte.
 - **Backspace** (`⌫`): apaga um caractere; na linha de símbolos existe a mesma tecla à direita.
   **Com texto selecionado** (seleção por toque longo no campo ou "selecionar tudo"), ele apaga a
   seleção inteira — e só ela.
@@ -158,7 +161,19 @@ O que você digita nos campos **não** vai para o aplicativo de destino enquanto
 | `{{data_hora}}` | 10/03/2026 14:35 |
 | `{{ano}}` | 2026 |
 | `{{dia_semana}}` | Terça-feira |
-| `{{saudacao}}` | Bom dia / Boa tarde / Boa noite |
+| `{{saudacao}}` | bom dia / boa tarde / boa noite |
+
+A saudação sai em **minúscula** de propósito: ela é um pedaço de frase, e o uso mais comum é no
+meio do texto (`Oi, {{saudacao}}!`). Para começar a frase com maiúscula, escreva a saudação direto
+no corpo do comando (`Bom dia, {{nome}}! Tudo bem?`).
+
+Nome reservado — `data`, `hora`, `ano`, `dia_semana`, `data_hora`, `saudacao` — **nunca** vira
+campo para preencher: o teclado resolve sozinho e o valor que você escrever no comando é ignorado.
+Para uma saudação que você escolhe na hora de usar, dê outro nome à variável:
+
+```
+Oi, {{tratamento=bom dia}}! Tudo bem?
+```
 
 A mesma variável pode aparecer várias vezes no texto: todas são substituídas.
 

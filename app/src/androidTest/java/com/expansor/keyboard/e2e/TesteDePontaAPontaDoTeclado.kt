@@ -234,13 +234,39 @@ class TesteDePontaAPontaDoTeclado {
         assertTrue("esperava a palavra e um espaço, veio '$texto'", texto.equals("Oi ", ignoreCase = true))
     }
 
+    /**
+     * O shift de uma letra, no meio da frase — onde a capitalização automática está desligada e
+     * portanto o que sair em maiúscula só pode ter vindo do toque no shift.
+     *
+     * No **início** do campo o mesmo gesto produz minúscula de propósito (BUG-071): ali a tecla já
+     * está em maiúscula pela regra automática, e o toque é o "não quero maiúscula aqui".
+     */
     @Test
     fun shiftProduzMaiuscula() {
         focarCampo(AtividadeDeTesteDeDigitacao.ID_CAMPO_SIMPLES)
+        digitarTexto("oi")
+        tocar(r(R.string.key_desc_space))
+        aguardarTecladoParado()
         tocar(r(R.string.key_desc_shift))
         tocarTecla('b')
         val texto = textoDoCampo(AtividadeDeTesteDeDigitacao.ID_CAMPO_SIMPLES)
-        assertTrue("esperava um B maiúsculo, veio '$texto'", texto.startsWith("B"))
+        assertTrue("esperava um B maiúsculo, veio '$texto'", texto.startsWith("Oi B"))
+    }
+
+    /**
+     * BUG-071 — *"se eu quiser começar o texto com letra minúscula eu não consigo"*.
+     *
+     * No campo vazio a capitalização automática já desenha as teclas em maiúscula; o toque no shift
+     * tem de apagá-la naquele ponto, senão o começo de qualquer texto é uma maiúscula obrigatória.
+     */
+    @Test
+    fun umToqueNoShiftComecaOTextoEmMinuscula() {
+        focarCampo(AtividadeDeTesteDeDigitacao.ID_CAMPO_SIMPLES)
+        aguardarTecladoParado()
+        tocar(r(R.string.key_desc_shift))
+        tocarTecla('b')
+        val texto = textoDoCampo(AtividadeDeTesteDeDigitacao.ID_CAMPO_SIMPLES)
+        assertEquals("esperava um 'b' minúsculo, veio '$texto'", "b", texto)
     }
 
     /**

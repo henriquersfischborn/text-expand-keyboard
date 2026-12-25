@@ -115,11 +115,12 @@ Os menus de acentuação vêm de `LayoutsDoTeclado.ACENTOS`:
 |---|---|
 | Toque | insere caractere (feedback haptic/som conforme configuração) |
 | Toque longo em letra com acento | abre o popup de acentos; arrastar escolhe — o dedo precisa sair da casa em que desceu —, e soltar sem escolher digita a letra base |
-| Toque longo em backspace | repete a cada 55 ms após 420 ms; do 11º tique em diante (≈ 1 s de dedo parado) apaga palavras inteiras a cada 180 ms; dedo que escorrega para fora e volta continua apagando |
+| Toque longo em backspace | repete a cada 55 ms após 420 ms; do 11º tique em diante (≈ 1 s de dedo parado) apaga palavras inteiras a cada 120 ms; dedo que escorrega para fora e volta continua apagando |
 | Arrastar na barra de espaço | move o cursor (um caractere a cada 9 dp) |
 | Toque longo na barra de espaço | alterna o idioma (não insere espaço) |
 | Dois toques rápidos na barra de espaço | troca o espaço por `. ` |
 | Toque duplo em shift | caps lock |
+| Toque em shift com a maiúscula automática ativa (início do campo, depois de ponto) | apaga a automática naquele ponto e a próxima letra sai minúscula; dois toques rápidos travam as maiúsculas |
 | Deslizar para fora da tecla | cancela a tecla; quem solta **sobre** a tecla ainda digita (o levantar decide) |
 
 ### 3.5 Espaço reservado para a barra de navegação
@@ -217,7 +218,10 @@ dentro de um `beginBatchEdit`/`endBatchEdit`.
   painel e a política de "comando mais longo nunca é bloqueado por um mais curto".
 - `InterpretadorDeVariaveis` interpreta `{{nome}}`, `{{nome=padrão}}` e as automáticas `{{data}}`,
   `{{data_hora}}`, `{{hora}}`, `{{ano}}`, `{{dia_semana}}`, `{{saudacao}}`. O que não casa com a
-  gramática de nome é mantido literalmente.
+  gramática de nome é mantido literalmente. Nome reservado vence sempre: fica fora de
+  `extrairEntradas` (nunca é perguntado) e, na renderização, tem precedência sobre o valor digitado
+  e sobre o padrão. `{{saudacao}}` sai em caixa baixa — é fragmento de frase, e capitalizar é
+  decisão do corpo do comando.
 - `VistaDoFormularioDeVariaveis` preenche variáveis **dentro da janela do IME**, acima das teclas. O estado é
   independente do campo do app de destino: as teclas vão para o formulário (`DestinoDeTextoDoPainel`) e o
   texto do app só é tocado na confirmação — de novo com a mesma revalidação.
