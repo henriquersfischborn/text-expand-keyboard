@@ -33,13 +33,13 @@ campo de senha (UI de painéis e chips) e trabalho de sugestão duplicado por te
 
 Isso importa porque **as duas chamadas do app são disparadas fora de qualquer lock**:
 
-* `CommandRepository.persist` (`core/store/CommandRepository.kt:120-123`) →
-  `scope.launch { AtomicFiles.writeText(...) }`, e `AppContainer.appScope` é
-  `Dispatchers.IO` (`AppContainer.kt:29`), ou seja, **multi-thread sem ordenação**.
-* `PersonalDictionaryRepository.persist` (`core/store/PersonalDictionaryRepository.kt:77-81`),
+* `RepositorioDeComandos.persist` (`core/store/RepositorioDeComandos.kt:120-123`) →
+  `scope.launch { AtomicFiles.writeText(...) }`, e `ContainerDoApp.appScope` é
+  `Dispatchers.IO` (`ContainerDoApp.kt:29`), ou seja, **multi-thread sem ordenação**.
+* `RepositorioDeDicionarioPessoal.persist` (`core/store/RepositorioDeDicionarioPessoal.kt:77-81`),
   mesmo padrão.
 
-O comentário de `CommandRepository.kt:33` ("Serializes read-modify-write cycles so two quick edits
+O comentário de `RepositorioDeComandos.kt:33` ("Serializes read-modify-write cycles so two quick edits
 cannot lose each other") descreve uma garantia que o código não entrega: o lock cobre o snapshot,
 mas a gravação acontece **depois**, fora do lock, em corrotinas independentes. Duas mutações
 rápidas (dois toques em "favoritar", dois "add" seguidos, um import seguido de uma edição) podem
@@ -56,17 +56,17 @@ persistência), escrita executada **dentro** do lock, remoção do `delete()` an
 
 O processo do IME é morto com frequência e cada reinício paga isto antes do primeiro frame:
 
-* `SettingsRepository` (`core/store/SettingsRepository.kt:43` e `58-60`): o campo
+* `RepositorioDeConfiguracoes` (`core/store/RepositorioDeConfiguracoes.kt:43` e `58-60`): o campo
   `_settings = MutableStateFlow(load())` chama `load()`, que é `runBlocking { dataStore.data.first() }`.
   `runBlocking` na thread que constrói o objeto.
-* `CommandRepository.init` (`core/store/CommandRepository.kt:36-38` → `load()` `125-126`) →
+* `RepositorioDeComandos.init` (`core/store/RepositorioDeComandos.kt:36-38` → `load()` `125-126`) →
   `AtomicFiles.readText` → `file.readText` (`core/store/AtomicFiles.kt:16-17`), síncrono.
-* `PersonalDictionaryRepository.init` (`core/store/PersonalDictionaryRepository.kt:33-35` →
+* `RepositorioDeDicionarioPessoal.init` (`core/store/RepositorioDeDicionarioPessoal.kt:33-35` →
   `83-84`), idem.
 
-Quem dispara isso na main: `ExpansorIme.onCreate` toca `settings` (`ime/ExpansorIme.kt:113`) e
+Quem dispara isso na main: `TecladoExpansor.onCreate` toca `settings` (`ime/TecladoExpansor.kt:113`) e
 constrói `autocorrectEngine`/`suggestionEngine` (`:126-127`), que forçam os `by lazy` de
-`AppContainer` (`AppContainer.kt:31,33,35,40,43,48`) — e `LexiconProvider` recebe
+`ContainerDoApp` (`ContainerDoApp.kt:31,33,35,40,43,48`) — e `ProvedorDeLexico` recebe
 `personalDictionary` no construtor, arrastando o terceiro arquivo. `onStartInput` repete o padrão
 em `:163` e `:173`. Nenhum `StrictMode` está ligado (grep: zero ocorrências), então isso não
 aparece em teste.
@@ -74,7 +74,7 @@ aparece em teste.
 Isto contradiz `docs/PERFORMANCE.md:76-78` ("o teclado em si não tem 'abertura'... apenas reaplica
 tema e layout"). Reaplicar tema é barato; construir o container não é. Solução: `load()` assíncrono
 (`_settings` começa nos defaults e é preenchido pelo coletor que já existe em
-`SettingsRepository.kt:50-56`) e `init` dos repositórios movido para `appScope`.
+`RepositorioDeConfiguracoes.kt:50-56`) e `init` dos repositórios movido para `appScope`.
 
 ---
 
@@ -87,7 +87,7 @@ de transferência**". O §5 do mesmo documento já descreve o comportamento real
 `onStartInputView → startWatching`), ou seja, o documento se contradiz; a §1 é a versão que o
 usuário lê.
 
-No código, `ExpansorIme.onStartInputView` (`ime/ExpansorIme.kt:200`) chama
+No código, `TecladoExpansor.onStartInputView` (`ime/TecladoExpansor.kt:200`) chama
 `container.clipboardStore.startWatching()`, e `startWatching` (`core/clipboard/ClipboardStore.kt:35-42`)
 termina com **`captureCurrent()` na linha 41** — leitura imediata do clip primário, em toda troca de
 campo/app, sem ação do usuário. `ClipboardPanelView.onOpen` (`ime/panels/ListPanels.kt:185-189`)
@@ -103,30 +103,30 @@ faz o mesmo de novo. Duas consequências além da promessa quebrada:
 
 ### H2. Em campo de senha a UI ainda expõe dados do usuário (chips de comando, painel de comandos, painel de transferência)
 
-A checagem `FieldProfile` é respeitada **na escrita**, mas não na interface:
+A checagem `PerfilDoCampo` é respeitada **na escrita**, mas não na interface:
 
-* `ExpansorIme.renderStrip` (`ime/ExpansorIme.kt:558-587`) não consulta `currentProfile` em lugar
+* `TecladoExpansor.renderStrip` (`ime/TecladoExpansor.kt:558-587`) não consulta `currentProfile` em lugar
   nenhum. Em campo seguro `currentSuggestions` é sempre vazia e `pendingCommand` é nulo, então cai
   em `favoriteCommandSuggestions(s)` (`:575-579`, `:589-597`) e desenha **até três gatilhos de
   comando do usuário acima do campo de senha**. Tocar num chip chama `insertExpansion`, que
-  devolve `false` (`core/typing/TypingEngine.kt:485`), então nada é digitado — mas o gatilho
+  devolve `false` (`core/typing/MotorDeDigitacao.kt:485`), então nada é digitado — mas o gatilho
   (`/cpf`, `/senha`, `/cartao`) fica visível na tela de senha. `docs/PRIVACY.md` §4 promete que em
   campo seguro "o chip nem aparece".
-* `SpecialKey.COMMANDS` / `SpecialKey.CLIPBOARD` / `SpecialKey.EMOJI` (`ExpansorIme.kt:437-439`,
+* `SpecialKey.COMMANDS` / `SpecialKey.CLIPBOARD` / `SpecialKey.EMOJI` (`TecladoExpansor.kt:437-439`,
   `:819-825`) não têm nenhuma guarda de campo. Em senha, `CommandPanelView.rebuildBody`
   (`ime/panels/ListPanels.kt:218-265`) renderiza gatilho + nome + **70 caracteres do corpo de cada
   comando** (linha 244) — ou seja, o conteúdo que o usuário cadastrou (que muitas vezes *é* uma
   senha ou dado pessoal) aparece sobre o campo de senha. `ClipboardPanelView` (`:301-350`) mostra o
   histórico de transferência idem. Só a inserção é bloqueada (`insertExpansion`), a exibição não.
-* `PanelEvent.InsertText` → `engine.typeSymbol` (`ExpansorIme.kt:737-740` →
-  `core/typing/TypingEngine.kt:153-164`) **não tem nenhuma checagem de `editor`**. É por aí que o
+* `PanelEvent.InsertText` → `engine.typeSymbol` (`TecladoExpansor.kt:737-740` →
+  `core/typing/MotorDeDigitacao.kt:153-164`) **não tem nenhuma checagem de `editor`**. É por aí que o
   painel de transferência cola em campo de senha. Isso é comportamento legítimo de "colar", mas
   significa que `typeSymbol` é o único ponto de entrada de texto sem política de campo; qualquer
   painel novo herda o furo.
 
 ### H3. Uma resposta atrasada do corretor do sistema pode pintar sugestões dentro de um campo de senha
 
-`maybeEnrichWithSystemSpellChecker` (`ime/ExpansorIme.kt:499-523`) valida o campo **no momento do
+`maybeEnrichWithSystemSpellChecker` (`ime/TecladoExpansor.kt:499-523`) valida o campo **no momento do
 pedido** (`:503`, via `suggestionsAllowed`), mas o callback assíncrono (`:508-522`) valida apenas a
 palavra (`:518`, `engine.composingWord != word`), **não o editor**. Cenário:
 
@@ -135,17 +135,17 @@ palavra (`:518`, `engine.composingWord != word`), **não o editor**. Cenário:
 2. o usuário toca num campo de senha e digita a mesma palavra dentro da janela;
 3. a resposta chega, `composingWord == word`, e `currentSuggestions = filtered; renderStrip()`
    (`:519-520`) desenha chips num campo de senha. Um toque em `CURRENT_WORD` chama
-   `applySuggestion` → `commitText` (`core/typing/TypingEngine.kt:503-517`) e **substitui o que o
+   `applySuggestion` → `commitText` (`core/typing/MotorDeDigitacao.kt:503-517`) e **substitui o que o
    usuário digitou no campo de senha**.
 
 A guarda tem de ser "mesma sessão de campo" (id de sessão/`inputType` capturado no pedido), não
 "mesma palavra". Nota relacionada: `SystemSpellCheckerProvider.requestFor`
 (`:111-118`) já existe com as guardas corretas e **nunca é usado** — o IME duplicou a lógica em
-`ExpansorIme.kt:499-506`, e as duas versões já divergem.
+`TecladoExpansor.kt:499-506`, e as duas versões já divergem.
 
 ### H4. Sob `IME_FLAG_NO_PERSONALIZED_LEARNING` o texto ainda é entregue a um serviço externo
 
-`FieldProfile.suggestionsAllowed` (`core/input/FieldProfile.kt:34`) **não** considera
+`PerfilDoCampo.suggestionsAllowed` (`core/input/PerfilDoCampo.kt:34`) **não** considera
 `noPersonalizedLearning`; só `learningAllowed` (`:37-38`) considera. Portanto em campo "incógnito"
 o teclado continua chamando `TextServicesManager`/`SpellCheckerSession.getSentenceSuggestions`
 com a palavra digitada (`core/suggest/SystemSpellCheckerProvider.kt:273`). O serviço é de outro app
@@ -160,7 +160,7 @@ terceiros e pode não ser local, em vez de "a implementação típica roda local
 `docs/PERFORMANCE.md:60-61` afirma: "a faixa de sugestões é atualizada **no commit da palavra**, não
 a cada tecla" e §6.1 "não há IO nem alocação no caminho do toque". O caminho real:
 
-`typeCharacter` (`core/typing/TypingEngine.kt:140-150`) → `afterEdit()` (`:624-627`) →
+`typeCharacter` (`core/typing/MotorDeDigitacao.kt:140-150`) → `afterEdit()` (`:624-627`) →
 `refreshContext()` (1 IPC `getTextBeforeCursor(200)`) → `refresh()` (`:381-417`), que **consulta o
 motor de sugestão em toda tecla**. A doc da própria classe (`:31-32`) justifica o desenho "decidir
 só na palavra" apenas para autocorreção; sugestão não tem essa proteção.
@@ -185,10 +185,10 @@ Custo por tecla, tudo na main thread:
 
 ### H6. Três renders da faixa por tecla, com alocação de lambdas
 
-Por tecla, `renderStrip` (`ime/ExpansorIme.kt:558`) roda três vezes: via
+Por tecla, `renderStrip` (`ime/TecladoExpansor.kt:558`) roda três vezes: via
 `onCommandChipChanged` (`:525-528`), via `onSuggestionsChanged` (`:484-488`) e via `syncUndo`
-(`:553-556`, chamado por `onText` :391 e por `onSpecial` :444). `SuggestionStripView.render`
-(`ime/SuggestionStripView.kt:59-120`) aloca uma lambda nova por chip
+(`:553-556`, chamado por `onText` :391 e por `onSpecial` :444). `VistaDaFaixaDeSugestoes.render`
+(`ime/VistaDaFaixaDeSugestoes.kt:59-120`) aloca uma lambda nova por chip
 (`chipActions[index] = { … }`, `:82,87,100,105,117`), reescreve `text`, `typeface`
 (`Typeface.create` por chip, `:152`), `contentDescription` e background dos três `TextView`
 (`:74-77`, `:141-157`) e termina em `invalidate()`. Nada muda entre o render 2 e o 3, então dois
@@ -198,7 +198,7 @@ terços desse trabalho é desperdício puro a cada tecla — e `favoriteCommandS
 
 ### H7. Prefixo de comando congelado no motor de autocorreção
 
-`AppContainer.autocorrectEngine` (`AppContainer.kt:48-50`) passa
+`ContainerDoApp.autocorrectEngine` (`ContainerDoApp.kt:48-50`) passa
 `settings.current.commandPrefix` para `AutocorrectEngineFactory.create`, que o guarda como
 parâmetro de construtor (`EngineFactories.kt:30-40`, campo `commandPrefix` de
 `PolicyAutocorrectEngine`). O objeto é `by lazy`, criado uma vez. Se o usuário muda o prefixo em
@@ -208,9 +208,9 @@ novo passam a ser corrigidos e a palavra pode ser reescrita. O `SuggestionProvid
 mesmo parâmetro e simplesmente **não o usa** (`EngineFactories.kt:19-28`) — divergência silenciosa
 entre os dois motores.
 
-### H8. `PersonalDictionaryRepository.add` faz serialização JSON na main thread
+### H8. `RepositorioDeDicionarioPessoal.add` faz serialização JSON na main thread
 
-`onUnknownWordKept` (`ime/ExpansorIme.kt:544-546`) → `add` (`core/store/PersonalDictionaryRepository.kt:44-56`)
+`onUnknownWordKept` (`ime/TecladoExpansor.kt:544-546`) → `add` (`core/store/RepositorioDeDicionarioPessoal.kt:44-56`)
 → dentro do `synchronized` copia o `Set` inteiro (`_words.value + key`, linha 52) e chama
 `persist`, que faz `sorted()` + `json.encodeToString` da lista completa (`:77-81`) **na thread
 chamadora** (a UI). Só a escrita é diferida. Com algumas centenas de palavras isso ainda é dezenas
@@ -228,31 +228,31 @@ de microssegundos sob lock na thread de UI, por palavra aprendida.
   partir do cache, contra a promessa de `MultiLexicon.suggest`
   (`core/lang/DictionaryLexicon.kt:167-171`) de nunca corrigir palavra do usuário.
 * **M2. `voiceImeId()` faz uma consulta de binder a cada aparição do teclado.**
-  `applyAppearance` (`ime/ExpansorIme.kt:325-330`) chama `voiceImeId()` (`:782-792`), que faz
+  `applyAppearance` (`ime/TecladoExpansor.kt:325-330`) chama `voiceImeId()` (`:782-792`), que faz
   `InputMethodManager.enabledInputMethodList` — consulta ao `InputMethodManagerService` — na main
   thread, em `onStartInputView` (`:199`) e em toda emissão de settings (`:136-140`). Deveria ser
   memoizado/assíncrono.
 * **M3. `emojiEnabled` não é respeitado no teclado.** A chave só é lida na tela de Configurações
-  (`ui/screens/SettingsScreen.kt:299-304`); `toggleEmojiPanel` (`ime/ExpansorIme.kt:693-696`) e a
-  tecla `SpecialKey.EMOJI` (`ime/keyboard/KeyboardLayouts.kt:126`) não consultam
+  (`ui/screens/SettingsScreen.kt:299-304`); `toggleEmojiPanel` (`ime/TecladoExpansor.kt:693-696`) e a
+  tecla `SpecialKey.EMOJI` (`ime/keyboard/LayoutsDoTeclado.kt:126`) não consultam
   `settings.emojiEnabled`. Desligar emojis não desliga nada.
 * **M4. `docs/PRIVACY.md` §3 lista um arquivo que não existe.** A tabela cita
   `files/emoji_recents.json` ("até 40 emojis"); não há nenhuma escrita desse arquivo (grep:
-  `emoji_recents` só aparece como *chave de preferência* em `SettingsRepository.kt:190`). Os
+  `emoji_recents` só aparece como *chave de preferência* em `RepositorioDeConfiguracoes.kt:190`). Os
   recentes são só de memória (`core/emoji/EmojiRepository.kt:226-241`, `recentList`). O documento
   também está inconsistente com a §1 sobre a área de transferência (ver H1).
-* **M5. Versão de arquivo não é validada no armazenamento.** `CommandFile.CURRENT_VERSION` existe
-  (`core/model/Command.kt:38-40`), mas `CommandRepository.load` (`:125-135`) nunca lê `version` e
+* **M5. Versão de arquivo não é validada no armazenamento.** `ArquivoDeComandos.CURRENT_VERSION` existe
+  (`core/model/Comando.kt:38-40`), mas `RepositorioDeComandos.load` (`:125-135`) nunca lê `version` e
   `persist` sempre grava `CURRENT_VERSION`. Um downgrade (ou um `commands.json` de outra build)
   decodifica com `ignoreUnknownKeys` — descartando campos desconhecidos — e a próxima gravação
   apaga esses campos de forma definitiva. Tolerância de versão só existe no backup
   (`core/backup/BackupCodec.kt:155-167`), não no estado primário.
 * **M6. Comando `confirmBeforeExpand` é ignorado pelo caminho automático.**
   `onSpace` expande comandos quando `commandActivation == AUTOMATIC`
-  (`core/typing/TypingEngine.kt:173-186`) sem consultar `command.confirmBeforeExpand`
-  (`core/model/Command.kt:24-25`), que existe justamente para pedir confirmação. Expansão
+  (`core/typing/MotorDeDigitacao.kt:173-186`) sem consultar `command.confirmBeforeExpand`
+  (`core/model/Comando.kt:24-25`), que existe justamente para pedir confirmação. Expansão
   irreversível (o token já foi apagado em `expandCommand`, `:464-472`) sem confirmação.
-* **M7. `expansionsAllowed` libera expansão em campo de e-mail.** `FieldProfile.kt:31` exclui
+* **M7. `expansionsAllowed` libera expansão em campo de e-mail.** `PerfilDoCampo.kt:31` exclui
   `secure/numeric/uri` mas não `email`, enquanto `suggestionsAllowed` (`:34`) exclui. Não há
   justificativa no documento; um corpo de comando (que pode conter dado pessoal) é inserido em
   campo de e-mail sem confirmação.
@@ -264,27 +264,27 @@ de microssegundos sob lock na thread de UI, por palavra aprendida.
 
 ## 4. LOW
 
-* **L1. Código morto sem guarda de campo.** `TypingEngine.commandSuggestionsForCurrentToken`
-  (`core/typing/TypingEngine.kt:428-431`) é o único ponto de comando que **não** checa
+* **L1. Código morto sem guarda de campo.** `MotorDeDigitacao.commandSuggestionsForCurrentToken`
+  (`core/typing/MotorDeDigitacao.kt:428-431`) é o único ponto de comando que **não** checa
   `editor.expansionsAllowed`. Hoje não tem chamador, mas é uma mina armada para a próxima
   integração. `expandCommandById` (`:480-481`) e `keepTypedWord` (`:565-568`) também estão mortos.
 * **L2. `android:lint { abortOnError = false; checkReleaseBuilds = false }`**
   (`app/build.gradle.kts:109-112`): nenhuma checagem de segurança de manifesto (componente
   exportado, permissão) bloqueia um release. Para um teclado isso é caro.
-* **L3. `MainActivity` exportada aceita navegação por extra de qualquer app**
-  (`AndroidManifest.xml:32-43`, `ui/MainActivity.kt:55-79,95-104`). Valores desconhecidos caem em
+* **L3. `AtividadePrincipal` exportada aceita navegação por extra de qualquer app**
+  (`AndroidManifest.xml:32-43`, `ui/AtividadePrincipal.kt:55-79,95-104`). Valores desconhecidos caem em
   `Screen.Home`, então não há escrita nem leitura induzida — mas qualquer app pode abrir a UI de
   configurações sobre si mesmo. Aceitável; apenas registrar.
 * **L4. Backup exportado é JSON legível** (`core/backup/BackupCodec.kt:109-126`), por decisão
   documentada (`PRIVACY.md` §8). O arquivo contém todos os corpos de comando; não há aviso na tela
   de exportação sobre o que ele contém.
-* **L5. `LEARNING` sem `noSuggestions`.** `FieldProfile.learningAllowed` (`FieldProfile.kt:37-38`)
+* **L5. `LEARNING` sem `noSuggestions`.** `PerfilDoCampo.learningAllowed` (`PerfilDoCampo.kt:37-38`)
   não exclui `noSuggestions`. Na prática é inalcançável, porque o aprendizado só dispara a partir
-  de um chip da faixa (`TypingEngine.kt:503-516`) e a faixa está vazia nesses campos — mas a
+  de um chip da faixa (`MotorDeDigitacao.kt:503-516`) e a faixa está vazia nesses campos — mas a
   condição está escrita de forma incompleta.
 * **L6. Duas IPC por tecla, não uma.** `typeCharacter` faz `setComposingText` + `refreshContext`
   (`getTextBeforeCursor`), e `syncCursor` ainda chama `refreshSelection` (no-op em
-  `AndroidInputSession.kt:44-46`). O KDoc de `TypingEngine.kt:33-35` fala em "um round trip".
+  `SessaoDeEntradaAndroid.kt:44-46`). O KDoc de `MotorDeDigitacao.kt:33-35` fala em "um round trip".
 * **L7. Cache de sugestão é documentado como single-thread** (`SuggestionCache.kt:14`) e é
   alimentado apenas da main — correto hoje; se algum dia o motor de sugestão for chamado de
   `Dispatchers.Default`, corrompe silenciosamente (o `LinkedHashMap` em modo access-order não é
@@ -297,16 +297,16 @@ de microssegundos sob lock na thread de UI, por palavra aprendida.
 | Promessa | Situação no código | Veredito |
 |---|---|---|
 | Sem `INTERNET`, sem backend, sem analytics | `AndroidManifest.xml:11` só `VIBRATE`; nenhuma dependência de rede em `build.gradle.kts:115-136`; grep por `http/socket/okhttp/firebase/analytics/WebView` em `src/main` = zero ocorrências de código | **Confirmado** |
-| Sem histórico de digitação | nada grava texto digitado; só dicionário pessoal por toque explícito (`ExpansorIme.kt:544-546`) e recents de emoji em RAM (`EmojiRepository.kt:102`) | **Confirmado** |
-| Nada de campo de senha sai do campo | nenhum caminho encontrado do conteúdo do campo para léxico, dicionário pessoal, corretor do sistema ou disco: `suggestionsAllowed`/`learningAllowed`/`expansionsAllowed` cobrem `secure` em `TypingEngine.kt:394,450,485,507,591` e `ExpansorIme.kt:503` | **Confirmado** (com as ressalvas de UI em H2/H3) |
+| Sem histórico de digitação | nada grava texto digitado; só dicionário pessoal por toque explícito (`TecladoExpansor.kt:544-546`) e recents de emoji em RAM (`EmojiRepository.kt:102`) | **Confirmado** |
+| Nada de campo de senha sai do campo | nenhum caminho encontrado do conteúdo do campo para léxico, dicionário pessoal, corretor do sistema ou disco: `suggestionsAllowed`/`learningAllowed`/`expansionsAllowed` cobrem `secure` em `MotorDeDigitacao.kt:394,450,485,507,591` e `TecladoExpansor.kt:503` | **Confirmado** (com as ressalvas de UI em H2/H3) |
 | Tudo desligado em campo seguro | escrita sim; **interface não** (chips de comando, painel de comandos, painel de transferência), e o corretor do sistema fica habilitado sob `NO_PERSONALIZED_LEARNING` | **Não confirmado** (H2, H4) |
-| `IME_FLAG_NO_PERSONALIZED_LEARNING` respeitado | `learningAllowed` respeita (`FieldProfile.kt:38`); sugestão local continua ativa; corretor externo continua ativo | **Parcial** (H4) |
+| `IME_FLAG_NO_PERSONALIZED_LEARNING` respeitado | `learningAllowed` respeita (`PerfilDoCampo.kt:38`); sugestão local continua ativa; corretor externo continua ativo | **Parcial** (H4) |
 | Escrita atômica | `delete` antes do `rename`, sem `fsync` de diretório, temporário de nome fixo, gravação concorrente fora de lock, resultado descartado | **Não confirmado** (B1) |
 | Sem log de conteúdo do usuário | zero `Log.*`/`println`/`printStackTrace` em `src/main`; todos os `catch` descartam a exceção (`catch (_: Throwable)`) | **Confirmado** |
 | Área de transferência só no painel | leitura automática em `onStartInputView` | **Não confirmado** (H1) |
 | `allowBackup=false` + regras | `AndroidManifest.xml:16-18` e `res/xml/data_extraction_rules.xml:3-16` excluem todos os domínios | **Confirmado** |
-| Componentes exportados mínimos | só `MainActivity` (launcher) e o IME com `BIND_INPUT_METHOD` (`AndroidManifest.xml:33,46-48`); sem provider/receiver/WebView | **Confirmado** |
-| Arquivos legíveis só pelo app | `filesDir` nos dois repositórios (`CommandRepository.kt:29`, `PersonalDictionaryRepository.kt:27`); nada em armazenamento externo | **Confirmado** |
+| Componentes exportados mínimos | só `AtividadePrincipal` (launcher) e o IME com `BIND_INPUT_METHOD` (`AndroidManifest.xml:33,46-48`); sem provider/receiver/WebView | **Confirmado** |
+| Arquivos legíveis só pelo app | `filesDir` nos dois repositórios (`RepositorioDeComandos.kt:29`, `RepositorioDeDicionarioPessoal.kt:27`); nada em armazenamento externo | **Confirmado** |
 
 ---
 
@@ -330,7 +330,7 @@ de microssegundos sob lock na thread de UI, por palavra aprendida.
 **Exige medição em aparelho (não afirmar sem número):**
 
 1. Latência toque → caractere e jank do primeiro frame do teclado. `docs/PERFORMANCE.md` §6 já
-   admite que não foi medido; a §3 mede **só** `Lexicon.suggest` em JVM de desktop (87,6 µs médio),
+   admite que não foi medido; a §3 mede **só** `Lexico.suggest` em JVM de desktop (87,6 µs médio),
    o que **não** cobre o caminho completo de uma tecla (IPC + `refresh` + três renders + trie).
    A frase de `PERFORMANCE.md:60-61` sobre "sem alocação relevante" não é sustentada por nenhuma
    medição e é contrariada pelo código.

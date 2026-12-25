@@ -153,17 +153,17 @@ resultado), `dog`/`fire`/`heart` (inglês), `brasil`→🇧🇷, teto e consulta
 
 ## 8. Painel
 
-O painel em uso no repositório é `ime/panels/EmojiPanelView.kt`
-(`class EmojiPanelView(context, repository: EmojiRepository, colorsProvider: () -> KeyboardColors)`,
-`LinearLayout` + `KeyboardPanel` + `PanelTextSink`), escrito por um agente paralelo sobre o
+O painel em uso no repositório é `ime/panels/VistaDoPainelDeEmoji.kt`
+(`class VistaDoPainelDeEmoji(context, repository: EmojiRepository, colorsProvider: () -> KeyboardColors)`,
+`LinearLayout` + `PainelDoTeclado` + `DestinoDeTextoDoPainel`), escrito por um agente paralelo sobre o
 `EmojiRepository` e o asset deste trabalho: grade desenhada em `Canvas` (8 colunas, só as linhas
 visíveis), busca com debounce, abas de categoria e `ExploreByTouchHelper` para acessibilidade.
 
 > **Conflito de arquivos:** este agente chegou a implementar uma segunda versão do mesmo painel em
 > `ime/panels/EmojiPanel.kt` (RecyclerView + `item_emoji.xml` + `PopupWindow` de tons). As duas
-> declaravam `class EmojiPanelView`, o que é erro de redeclaração: o agente paralelo apagou
+> declaravam `class VistaDoPainelDeEmoji`, o que é erro de redeclaração: o agente paralelo apagou
 > `EmojiPanel.kt` e a implementação dele ficou. Para voltar atrás é preciso restaurar aquele
-> arquivo **e** remover `EmojiPanelView.kt`, nunca os dois juntos.
+> arquivo **e** remover `VistaDoPainelDeEmoji.kt`, nunca os dois juntos.
 
 Recursos do painel que ficam no repositório e são usados por qualquer implementação:
 
@@ -173,7 +173,7 @@ Recursos do painel que ficam no repositório e são usados por qualquer implemen
   `emoji_cat_*`, `emoji_empty_*`, `emoji_skin_tone`, `emoji_insert_desc`).
 
 Contrato comum a todo painel: **a janela do IME não é focável**, então um `EditText` ali dentro
-não recebe teclas do sistema. Por isso o painel implementa `PanelTextSink` (`acceptsText`,
+não recebe teclas do sistema. Por isso o painel implementa `DestinoDeTextoDoPainel` (`acceptsText`,
 `onText`, `onBackspace`, `onEnter`, `moveCursor`): o IME roteia o que o usuário digita para a
 busca enquanto `acceptsText` for verdadeiro. Nada do que se digita ali pode vazar para o
 aplicativo — o painel nunca toca no `InputConnection`.
@@ -216,24 +216,24 @@ Categoria nova: acrescente o cabeçalho `# nova` na fonte, o rótulo em
 
 ## 11. Pendências para a integração
 
-1. **Ligar o painel ao IME.** `AppContainer` já expõe `emojiRepository` e `ExpansorIme` já tem o
+1. **Ligar o painel ao IME.** `ContainerDoApp` já expõe `emojiRepository` e `TecladoExpansor` já tem o
    gancho, mas `createEmojiPanel()` ainda devolve `null` (tecla de emoji não abre nada hoje).
    O que falta, seguindo o padrão dos outros painéis:
 
    ```kotlin
-   private fun createEmojiPanel(): KeyboardPanel {
-       return EmojiPanelView(this, container.emojiRepository) { colors }.also {
+   private fun createEmojiPanel(): PainelDoTeclado {
+       return VistaDoPainelDeEmoji(this, container.emojiRepository) { colors }.also {
            it.setOnEvent { event -> handlePanelEvent(event) }
            emojiPanel = it
        }
    }
    ```
 
-   (o construtor real é `EmojiPanelView(context, repository, colorsProvider)`; confira o nome do
+   (o construtor real é `VistaDoPainelDeEmoji(context, repository, colorsProvider)`; confira o nome do
    setter de evento no arquivo do painel).
 2. **Seletor de tom de pele no painel** — ver a lacuna descrita na seção 8.
-3. O `Settings.emojiRecentsLimit` (padrão 40) pode ser aplicado com
+3. O `Configuracoes.emojiRecentsLimit` (padrão 40) pode ser aplicado com
    `container.emojiRepository.recentsLimit = settings.emojiRecentsLimit` na criação do painel; o
    repositório já respeita valores entre 0 e 200.
-4. Há um `conflito-EmojiPanelView.kt.bak` em `%TEMP%\ej\` — backup de uma versão intermediária do
+4. Há um `conflito-VistaDoPainelDeEmoji.kt.bak` em `%TEMP%\ej\` — backup de uma versão intermediária do
    painel do agente paralelo, sem uso no repositório.

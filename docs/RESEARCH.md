@@ -48,7 +48,7 @@ AOSP, as APIs que o briefing assumia existir. As correções que mudaram o códi
 | `InputMethodManager.SUBTYPE_MODE_VOICE` | **Não é público**. A forma documentada de achar o IME de voz é `getShortcutInputMethodsAndSubtypes()`. |
 | `SpellCheckerSession.isSentenceSpellCheckSupported()` | Não existe em nenhuma versão. O que existe é `getSentenceSuggestions(TextInfo[], int)` (API 16). |
 | `SuggestionsInfo.SUGGESTIONS_AT_CUROSR` | Não existe. `SuggestionsInfo` só tem as constantes `RESULT_ATTR_*`. |
-| Ler `Settings.Secure.ENABLED_INPUT_METHODS` | **Não é legível para apps com `targetSdk` 34+**. Usa-se `InputMethodManager.getEnabledInputMethodList()`. |
+| Ler `Configuracoes.Secure.ENABLED_INPUT_METHODS` | **Não é legível para apps com `targetSdk` 34+**. Usa-se `InputMethodManager.getEnabledInputMethodList()`. |
 | `SpellCheckerSessionParams` é API 33 | É **API 31**. |
 
 Da mesma frente vieram três regras de projeto que estão implementadas no código:
@@ -57,7 +57,7 @@ Da mesma frente vieram três regras de projeto que estão implementadas no códi
    partir de `onStartInput` é guardado (`::keyboardView.isInitialized`); sem isso o teclado
    morre com `UninitializedPropertyAccessException` e o sistema volta para o teclado anterior.
 2. **Nunca segurar o `InputConnection`.** Cada leitura relê `currentInputConnection` (o campo é
-   volátil do framework e pode ter mudado); por isso existe `AndroidInputSession`.
+   volátil do framework e pode ter mudado); por isso existe `SessaoDeEntradaAndroid`.
 3. **`am force-stop` no pacote do teclado derruba a seleção do IME.** É comportamento do
    sistema, não bug do app: depois de cada recarga é preciso `ime set` de novo.
 

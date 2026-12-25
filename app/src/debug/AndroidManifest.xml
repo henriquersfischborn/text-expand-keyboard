@@ -3,9 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <application>
-        <!-- Debug-only harness screen for instrumented tests; never shipped in release. -->
+        <!-- Tela de depuração para os testes instrumentados; nunca embarcada no release. -->
         <activity
-            android:name=".debug.TypeTestActivity"
+            android:name=".debug.AtividadeDeTesteDeDigitacao"
             android:exported="true"
             android:label="Expansor test fields"
             android:theme="@style/Theme.Expansor"

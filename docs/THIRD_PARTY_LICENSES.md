@@ -73,6 +73,21 @@ Tatoeba sentence corpus — Creative Commons Attribution 2.0 France (CC BY 2.0 F
 As tabelas `pt_br_bigrams.txt` e `en_bigrams.txt` são contagens agregadas de pares de palavras
 extraídas das sentenças; nenhuma sentença é distribuída.
 
+### 1.3.1 OPUS OpenSubtitles — contexto das palavras ambíguas
+
+```
+OPUS — OpenSubtitles v2018, texto monolíngue em português
+  https://opus.nlpl.eu/OpenSubtitles-v2018.php
+  Mirror de download: https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/mono/pt.txt.gz
+  Licença do corpus: CC BY-SA 4.0 (subtitles), conforme distribuído pelo OPUS
+```
+
+O arquivo `assets/lexicon/pt_br_context.txt` contém **apenas contagens agregadas**
+(`palavra anterior`, `variante`, `número de ocorrências`) medidas em 644 milhões de tokens desse
+corpus por `tools/build-context.ps1`. Nenhuma linha de legenda, nem trecho de frase, é
+distribuída — o que sai do corpus é a estatística, e ela é derivada (transformação), não uma
+cópia. O corpus em si não é versionado: fica em `tools/data-src` (git-ignored).
+
 ### 1.4 Sequências de emoji — Unicode
 
 O catálogo `assets/emoji/emojis.json` contém **sequências de emoji** (code points) definidas pelo
@@ -89,9 +104,9 @@ embarca nem redistribui nenhuma fonte ou conjunto de imagens de emoji.
 
 ### 1.5 Ícones e desenhos
 
-Todos os ícones do teclado (engrenagem, globo, microfone, área de transferência, grade, seta de
-enviar, teclado numérico) e o ícone do app são **traçados vetoriais originais**, escritos para
-este projeto em `res/drawable/*.xml` e em `ime/keyboard/KeyIcons.kt`. Nenhum asset de Gboard,
+Todos os ícones do teclado (engrenagem, globo, área de transferência, grade, seta de enviar, teclado
+numérico) e o ícone do app são **traçados vetoriais originais**, escritos para este projeto em
+`res/drawable/*.xml` e em `ime/keyboard/DesenhosDeIcones.kt`. Nenhum asset de Gboard,
 Samsung Keyboard, SwiftKey ou de qualquer teclado comercial foi usado.
 
 O tema visual foi **reproduzido a partir de capturas de tela do próprio teclado anterior do

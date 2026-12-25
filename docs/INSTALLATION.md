@@ -121,8 +121,8 @@ completo).
 & "$env:ANDROID_HOME\platform-tools\adb.exe" install -r app\build\outputs\apk\debug\app-debug.apk
 
 # 3. habilitar e selecionar o teclado por linha de comando
-& "$env:ANDROID_HOME\platform-tools\adb.exe" shell ime enable com.expansor.keyboard.debug/com.expansor.keyboard.ime.ExpansorIme
-& "$env:ANDROID_HOME\platform-tools\adb.exe" shell ime set    com.expansor.keyboard.debug/com.expansor.keyboard.ime.ExpansorIme
+& "$env:ANDROID_HOME\platform-tools\adb.exe" shell ime enable com.expansor.keyboard.debug/com.expansor.keyboard.ime.TecladoExpansor
+& "$env:ANDROID_HOME\platform-tools\adb.exe" shell ime set    com.expansor.keyboard.debug/com.expansor.keyboard.ime.TecladoExpansor
 
 # 4. conferir qual teclado está ativo
 & "$env:ANDROID_HOME\platform-tools\adb.exe" shell settings get secure default_input_method
@@ -147,7 +147,7 @@ Observações reais medidas no emulador:
 
 # limpar e acompanhar ao vivo
 & "$env:ANDROID_HOME\platform-tools\adb.exe" logcat -c
-& "$env:ANDROID_HOME\platform-tools\adb.exe" logcat -s ExpansorIme
+& "$env:ANDROID_HOME\platform-tools\adb.exe" logcat -s TecladoExpansor
 ```
 
 ---
@@ -164,11 +164,11 @@ Start-Process "$env:ANDROID_HOME\emulator\emulator.exe" -ArgumentList "-avd","Ex
 
 # instalar e selecionar o teclado
 .\gradlew.bat installDebug
-& "$env:ANDROID_HOME\platform-tools\adb.exe" shell ime enable com.expansor.keyboard.debug/com.expansor.keyboard.ime.ExpansorIme
-& "$env:ANDROID_HOME\platform-tools\adb.exe" shell ime set    com.expansor.keyboard.debug/com.expansor.keyboard.ime.ExpansorIme
+& "$env:ANDROID_HOME\platform-tools\adb.exe" shell ime enable com.expansor.keyboard.debug/com.expansor.keyboard.ime.TecladoExpansor
+& "$env:ANDROID_HOME\platform-tools\adb.exe" shell ime set    com.expansor.keyboard.debug/com.expansor.keyboard.ime.TecladoExpansor
 
 # abrir a tela de teste (só existe no build de depuração)
-& "$env:ANDROID_HOME\platform-tools\adb.exe" shell am start -n com.expansor.keyboard.debug/com.expansor.keyboard.debug.TypeTestActivity
+& "$env:ANDROID_HOME\platform-tools\adb.exe" shell am start -n com.expansor.keyboard.debug/com.expansor.keyboard.debug.AtividadeDeTesteDeDigitacao
 ```
 
 Se algum dia for necessário criar outro AVD, o procedimento (sem executar agora) é instalar uma
@@ -210,14 +210,40 @@ A partir daí, `install`, `logcat` e `ime` funcionam como no cabo.
    desinstalar — perdendo os dados, a menos que tenha exportado um backup.
 5. Faça backup antes de mudanças grandes: **Expansor → Backup → Exportar**. O arquivo gerado
    contém comandos, textos, variáveis, configurações e dicionário pessoal.
-6. Ao subir a versão, atualize `versionCode` (inteiro crescente) e `versionName` em
-   `app/build.gradle.kts`.
+6. **Suba a versão antes de instalar — sempre.** Em `app/build.gradle.kts`, `versionCode` +1 e
+   `versionName` com o último número +1 (1.0.1 → 1.0.2). O teclado mostra o `versionName` na quinta
+   posição da barra de ferramentas e as configurações mostram o nome completo; é assim que se
+   confere, na tela do celular, que o APK instalado é o que acabou de sair do forno. Sem número
+   novo não há como distinguir "atualizou" de "não atualizou". A regra está em `AGENTS.md` §7.
 
 ### Se o teclado "desaparecer" depois de atualizar
 
 O Android volta ao teclado anterior quando o app do teclado é desinstalado. Depois de uma
 atualização normal isso não acontece; se acontecer, basta reabrir o app Expansor e tocar em
 **Escolher teclado**.
+
+### Entrada fantasma no seletor de teclados
+
+Se o seletor (o ícone de teclado na barra de navegação) mostrar um teclado que **não aparece** em
+*Configurações → Teclados na tela → Gerenciar teclados*, quase sempre é uma entrada órfã de uma
+versão anterior: o componente foi renomeado e o Android guardou o nome velho na configuração
+`enabled_input_methods`. O componente não resolve, então o sistema não o lista nas configurações,
+mas o seletor ainda tenta exibi-lo.
+
+```bash
+# ver as entradas, uma por linha
+adb shell settings get secure enabled_input_methods | tr ':' '\n' | sed 's/;.*//'
+
+# remover a entrada órfã (use o nome exato que apareceu na lista)
+adb shell ime disable 'com.expansor.keyboard/.ime.ExpansorIme'
+
+# garantir que o teclado atual é o certo
+adb shell ime set 'com.expansor.keyboard/.ime.TecladoExpansor'
+```
+
+Note o formato: o `ime` do Android só aceita o nome abreviado com barra
+(`pacote/.Classe`); a forma expandida (`pacote/pacote.Classe`) é recusada com
+*"Unknown input method"*. Ver BUG-054 em [`BUGS.md`](BUGS.md).
 
 ---
 
@@ -227,7 +253,6 @@ Tudo neste repositório foi validado em **emulador Android 15 (x86_64)**. No Mot
 confirmar, no aparelho:
 
 - o teclado continuar ativo depois que o sistema encerra o processo do app em segundo plano;
-- o comportamento do botão de voz (depende do teclado de voz instalado no aparelho);
 - a altura visual do teclado na tela real (o preset "Médio" foi calibrado pelas suas capturas).
 
 O roteiro de validação está em `docs/ACCESSIBILITY_VALIDATION.md`.

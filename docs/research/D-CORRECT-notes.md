@@ -20,7 +20,7 @@ alterado). Testes: `app/src/test/java/com/expansor/keyboard/suggest/`.
 | `WordShape` / `TypoMath` | capitalização, acentos, distância de edição, vizinhança de teclas |
 | `LanguagePlausibility` | portão do merge bilíngue (`LanguageGate`) |
 | `AccentTable` | piso de restauração de acento para o pt-BR |
-| `Candidate` / `CandidateCollector` | representação comum do que o `Lexicon` ofereceu, usada pelos dois motores |
+| `Candidate` / `CandidateCollector` | representação comum do que o `Lexico` ofereceu, usada pelos dois motores |
 
 Tudo é Kotlin puro (exceto `SystemSpellCheckerProvider`, que fala com `TextServicesManager`):
 roda na thread do IME, sem IO, sem alocação relevante.
@@ -38,12 +38,12 @@ Ordem em `PolicyAutocorrectEngine.decide`:
 | --- | --- | --- |
 | 1 | nível `OFF` | nada é corrigido |
 | 2 | palavra com menos de 2 caracteres | nada (`a`, `e`, `é` ficam) |
-| 3 | `TextRules.isProtectedWord` — TUDO MAIÚSCULO, `iPhone`, dígitos, `/`, `.`, `@`, `:` | nada |
-| 4 | `TextRules.insideUrlOrEmail` no texto antes do cursor | nada |
+| 3 | `RegrasDeTexto.isProtectedWord` — TUDO MAIÚSCULO, `iPhone`, dígitos, `/`, `.`, `@`, `:` | nada |
+| 4 | `RegrasDeTexto.insideUrlOrEmail` no texto antes do cursor | nada |
 | 5 | token de comando (prefixo configurado, `/` por padrão) | nada |
 | 6 | CamelCase (`QaseCasa`) | nada |
 | 7 | dicionário pessoal | nada |
-| 8 | `Lexicon` não carregado para o idioma | nada |
+| 8 | `Lexico` não carregado para o idioma | nada |
 | 9 | **palavra conhecida pelo léxico** (em qualquer dos dois idiomas) | nada — regra central |
 
 Depois disso:
@@ -99,7 +99,7 @@ Regras de `EngineSuggestionProvider.suggest`:
 
 1. campo seguro, `suggestionsEnabled = false`, palavra protegida (dígitos, `@ / . :`, CamelCase),
    contexto de URL/e-mail e token de comando devolvem lista vazia;
-2. com palavra sob o cursor: candidatos do `Lexicon` (até 12 pedidos, no máximo `request.max`
+2. com palavra sob o cursor: candidatos do `Lexico` (até 12 pedidos, no máximo `request.max`
    exibidos), ordenados por **distância (com acentos dobrados: `nao`/`não` = 0)** e depois por
    frequência;
 3. se o melhor candidato for diferente do que foi digitado, o próprio texto digitado vira o
@@ -109,11 +109,11 @@ Regras de `EngineSuggestionProvider.suggest`:
 5. no máximo `request.max` chips (teto interno de 6), nunca duplicados (comparação sem caixa);
 6. **capitalização preservada**: `Qasa` → `Casa`, `CAS` → `CASA`/`CASO` (só a caixa é espelhada;
    `CASA` continua protegido da autocorreção pela regra do passo 3 acima);
-7. sem palavra sob o cursor e com `nextWordPrediction`: bigramas de `Lexicon.predictNext`; sem
+7. sem palavra sob o cursor e com `nextWordPrediction`: bigramas de `Lexico.predictNext`; sem
    bigrama, lista vazia — nunca uma sugestão aleatória. Depois de fim de frase, a previsão vem
    capitalizada.
 
-> Nota sobre maiúsculas: `TextRules.isProtectedWord` protege TUDO MAIÚSCULO contra *correção*.
+> Nota sobre maiúsculas: `RegrasDeTexto.isProtectedWord` protege TUDO MAIÚSCULO contra *correção*.
 > Para a faixa a decisão é outra — quem digita em caixa alta continua querendo completação, então
 > os chips são gerados espelhando a caixa. A divergência é deliberada e está testada
 > (`capitalisation is mirrored` / `all caps words are never corrected`).
@@ -185,14 +185,14 @@ Alvo: **menos de 5 ms por consulta** na thread do IME.
 
 * nenhuma alocação evitável: a comparação da última consulta em `SuggestionCache` é feita campo a
   campo, sem montar chave; listas de resultado são reaproveitadas (`emptyList()` compartilhado);
-* o `Lexicon.suggest` é chamado **uma vez** por idioma por consulta (12 candidatos, não a lista
-  inteira); `contains`/`frequency` são O(1) no contrato do `Lexicon`;
+* o `Lexico.suggest` é chamado **uma vez** por idioma por consulta (12 candidatos, não a lista
+  inteira); `contains`/`frequency` são O(1) no contrato do `Lexico`;
 * distância de edição limitada (`max = 2`), com saída antecipada por linha — palavras curtas,
   duas linhas de `IntArray`;
 * o merge bilíngue só roda quando o idioma principal ficou abaixo de `max`, ou seja, nunca nas
   consultas "cheias";
 * `AccentTable` é um `HashMap` de ~45 entradas, consultado só quando a palavra já falhou no
-  léxico — e sempre confirmado por `Lexicon.contains`;
+  léxico — e sempre confirmado por `Lexico.contains`;
 * o corretor do sistema é assíncrono e nunca bloqueia; a faixa aparece sem ele e ele chega
   depois, se chegar.
 
@@ -201,7 +201,7 @@ Alvo: **menos de 5 ms por consulta** na thread do IME.
 ## 8. Como melhorar a qualidade depois
 
 1. **Modelo de linguagem de verdade** (bigrama → trigrama com poda): hoje `predictNext` é só
-   bigrama. Trigramas com `TextRules.wordBeforeLast` melhoram muito a previsão e a escolha entre
+   bigrama. Trigramas com `RegrasDeTexto.wordBeforeLast` melhoram muito a previsão e a escolha entre
    candidatos com a mesma distância (`csa` → `casa` vs `caso`).
 2. **Aprender com as escolhas do usuário**: cada vez que alguém toca no segundo chip em vez do
    primeiro, ou desfaz uma correção, isso é um voto. Um contador por (palavra digitada → palavra

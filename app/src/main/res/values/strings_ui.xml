@@ -167,6 +167,8 @@
     <string name="app_settings_autocorrect_desc">Corrige palavras enquanto você digita.</string>
     <string name="app_settings_autocorrect_level">Intensidade da correção</string>
     <string name="app_settings_autocorrect_level_desc">Quanto a correção pode mudar o que você escreveu.</string>
+    <string name="app_settings_contextual_autocorrect">Correção pelo contexto</string>
+    <string name="app_settings_contextual_autocorrect_desc">Usa a palavra anterior para acertar acentos e plurais: \"ele e\" vira \"ele é\", \"ele esta\" vira \"ele está\".</string>
     <string name="app_settings_user_learning">Aprender palavras novas</string>
     <string name="app_settings_user_learning_desc">Lembra palavras que você usa com frequência.</string>
     <string name="app_settings_system_spellcheck">Corretor do sistema</string>
@@ -184,9 +186,8 @@
     <string name="app_settings_emoji_desc">Painel de emojis com os mais usados.</string>
     <string name="app_settings_clipboard">Área de transferência</string>
     <string name="app_settings_clipboard_desc">Painel com os últimos textos copiados.</string>
-    <string name="app_settings_voice">Entrada por voz</string>
-    <string name="app_settings_voice_desc">Repassa a voz ao aplicativo de voz do sistema. O Expansor não grava áudio.</string>
     <string name="app_settings_privacy">Todos estes ajustes ficam no aparelho.</string>
+    <string name="app_version">Versão instalada: %1$s (%2$d)</string>
     <string name="app_settings_choice_selected">%1$s, selecionado</string>
 
     <!-- ================================================================ dicionário -->

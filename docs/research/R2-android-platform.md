@@ -18,7 +18,7 @@
 | `SuggestionsInfo.SUGGESTIONS_AT_CUROSR` / `SUGGESTIONS_AT_LEXICAL` | **Não existem.** `SuggestionsInfo` só tem `RESULT_ATTR_IN_THE_DICTIONARY`, `RESULT_ATTR_LOOKS_LIKE_TYPO`, `RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS`, `RESULT_ATTR_LOOKS_LIKE_GRAMMAR_ERROR`, `RESULT_ATTR_DONT_SHOW_UI_FOR_SUGGESTIONS`. Não há distinção pública "no cursor" vs "lexical". | AOSP `SuggestionsInfo.java`, reference |
 | `SpellCheckerSessionParams` é API 33 | É **API 31** (Android 12), junto com `newSpellCheckerSession(SpellCheckerSessionParams, Executor, Listener)` (31). O overload antigo é API 14. | reference `TextServicesManager` |
 | `InputMethodManager.setInputMethod` é o caminho para trocar de IME | Está **deprecated na API 28**; a recomendação oficial é `InputMethodService.switchInputMethod(...)`. `showSoftInput(View,int,ResultReceiver)` foi **deprecated na API 36**. | reference `InputMethodManager` |
-| Ler `Settings.Secure.ENABLED_INPUT_METHODS` para saber o que está habilitado | **Não é legível para apps com `targetSdk 34+`** (texto oficial: *"This setting is not readable to the app targeting API level 34 or higher. use `InputMethodManager.getEnabledInputMethodList()` instead."*). `DEFAULT_INPUT_METHOD` continua legível. | reference `Settings.Secure` |
+| Ler `Configuracoes.Secure.ENABLED_INPUT_METHODS` para saber o que está habilitado | **Não é legível para apps com `targetSdk 34+`** (texto oficial: *"This setting is not readable to the app targeting API level 34 or higher. use `InputMethodManager.getEnabledInputMethodList()` instead."*). `DEFAULT_INPUT_METHOD` continua legível. | reference `Configuracoes.Secure` |
 | `InputMethodService.onEvaluateFullscreenMode` é deprecated | **Não está marcado como deprecated** na reference nem no AOSP `main`. Mas `updateFullscreenMode()`, citado no próprio javadoc, **não é público** (`void`, package-private) — o javadoc aponta para um método que o app não pode chamar (bug de doc conhecido). | AOSP `InputMethodService.java:2275-2295`, reference |
 
 ---
@@ -69,7 +69,7 @@ Fatos verificados:
 ### 1.4 Código: esqueleto correto
 
 ```kotlin
-class ExpansorIme : InputMethodService() {
+class TecladoExpansor : InputMethodService() {
 
     private var inputView: KeyboardRootView? = null
     private var policy: FieldPolicy = FieldPolicy.Default
@@ -520,7 +520,7 @@ data class FieldPolicy(
 
 ### 4.3 É o corretor **escolhido pelo sistema**?
 
-Sim — documentado e verificável no AOSP: `TextServicesManager.newSpellCheckerSession(...)` chama `mService.getCurrentSpellChecker(mUserId, null)` (o corretor selecionado em *Settings → System → Languages & input → Spell checker*), e o parâmetro `referToSpellCheckerLanguageSettings` / `setShouldReferToSpellCheckerLanguageSettings(true)` faz a sessão usar o **idioma configurado no sistema** (não o que você pedir), como está escrito no javadoc:
+Sim — documentado e verificável no AOSP: `TextServicesManager.newSpellCheckerSession(...)` chama `mService.getCurrentSpellChecker(mUserId, null)` (o corretor selecionado em *Configuracoes → System → Languages & input → Spell checker*), e o parâmetro `referToSpellCheckerLanguageSettings` / `setShouldReferToSpellCheckerLanguageSettings(true)` faz a sessão usar o **idioma configurado no sistema** (não o que você pedir), como está escrito no javadoc:
 
 > *"if `referToSpellCheckerLanguageSettings` is true, the session for one of enabled languages in settings will be returned."* — `TextServicesManager.newSpellCheckerSession`
 
@@ -752,8 +752,8 @@ Fatos:
 
 | Item | API | Observação |
 |---|---|---|
-| `Settings.ACTION_INPUT_METHOD_SETTINGS` | **3** | tela "Teclados e entrada" — é onde o usuário **habilita** o IME |
-| `Settings.ACTION_INPUT_METHOD_SUBTYPE_SETTINGS` | **11** | subtipos; pode receber `EXTRA_INPUT_METHOD_ID` (**11**, valor `"input_method_id"`) |
+| `Configuracoes.ACTION_INPUT_METHOD_SETTINGS` | **3** | tela "Teclados e entrada" — é onde o usuário **habilita** o IME |
+| `Configuracoes.ACTION_INPUT_METHOD_SUBTYPE_SETTINGS` | **11** | subtipos; pode receber `EXTRA_INPUT_METHOD_ID` (**11**, valor `"input_method_id"`) |
 | `InputMethodManager.showInputMethodPicker()` | 3 | mostra o seletor (troca); só *escolhe* entre habilitados |
 | `PackageManager.FEATURE_INPUT_METHODS` | 3 | checar com `hasSystemFeature` antes |
 
@@ -763,14 +763,14 @@ Fluxo de onboarding correto (dois passos distintos, e **não** há como pular o 
 
 ```kotlin
 fun openImeEnableScreen(activity: Activity) {
-    val i = Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)
+    val i = Intent(Configuracoes.ACTION_INPUT_METHOD_SETTINGS)
     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     activity.startActivity(i)
 }
 
 fun openSubtypeSettings(activity: Activity, imeId: String) {
-    val i = Intent(Settings.ACTION_INPUT_METHOD_SUBTYPE_SETTINGS)
-        .putExtra(Settings.EXTRA_INPUT_METHOD_ID, imeId)
+    val i = Intent(Configuracoes.ACTION_INPUT_METHOD_SUBTYPE_SETTINGS)
+        .putExtra(Configuracoes.EXTRA_INPUT_METHOD_ID, imeId)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     activity.startActivity(i)
 }
@@ -796,18 +796,18 @@ fun readImeState(context: Context): ImeState {
         imm.currentInputMethodInfo?.id             // getCurrentInputMethodInfo() — API 34
     } else {
         // leitura legível mesmo com targetSdk 34+ (só ENABLED_INPUT_METHODS é bloqueado)
-        Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+        Configuracoes.Secure.getString(context.contentResolver, Configuracoes.Secure.DEFAULT_INPUT_METHOD)
     }
     return ImeState(installed, enabled, activeId)
 }
 
 val isOurImeEnabled: Boolean
-    get() = readImeState(ctx).enabled.any { it.id == "${ctx.packageName}/${ExpansorIme::class.java.name}" }
+    get() = readImeState(ctx).enabled.any { it.id == "${ctx.packageName}/${TecladoExpansor::class.java.name}" }
 ```
 
 - `getInputMethodList()` (API 3): **instalados**; `getEnabledInputMethodList()` (API 3): **habilitados**; `getEnabledInputMethodSubtypeList(imi, allowsImplicitlyEnabledSubtypes)` (API 11): subtipos.
-- `getCurrentInputMethodInfo()` **existe e é API 34** (verificado). Para 26–33, use `Settings.Secure.DEFAULT_INPUT_METHOD`, que continua legível.
-- **`Settings.Secure.ENABLED_INPUT_METHODS` NÃO é legível com `targetSdk 34+`** — texto oficial na reference. Não use; use `getEnabledInputMethodList()`.
+- `getCurrentInputMethodInfo()` **existe e é API 34** (verificado). Para 26–33, use `Configuracoes.Secure.DEFAULT_INPUT_METHOD`, que continua legível.
+- **`Configuracoes.Secure.ENABLED_INPUT_METHODS` NÃO é legível com `targetSdk 34+`** — texto oficial na reference. Não use; use `getEnabledInputMethodList()`.
 
 ### 7.3 Package visibility (Android 11+)
 
@@ -832,7 +832,7 @@ val isOurImeEnabled: Boolean
 
 ```xml
 <service
-    android:name=".ime.ExpansorIme"
+    android:name=".ime.TecladoExpansor"
     android:label="@string/ime_name"
     android:permission="android.permission.BIND_INPUT_METHOD"
     android:exported="true">
@@ -960,8 +960,8 @@ Chame o feedback **no `ACTION_DOWN`** (não no `UP`) para percepção de latênc
 # 1. Instalar e habilitar (forma CURTA do componente é obrigatória na primeira vez)
 adb install -r app-debug.apk
 adb shell ime list -a -s                      # lista IMEs + subtipos (id, mode, locale)
-adb shell ime enable com.expansor/.ime.ExpansorIme
-adb shell ime set    com.expansor/.ime.ExpansorIme
+adb shell ime enable com.expansor/.ime.TecladoExpansor
+adb shell ime set    com.expansor/.ime.TecladoExpansor
 adb shell settings get secure default_input_method
 
 # 2. Estado vivo do framework
@@ -969,7 +969,7 @@ adb shell dumpsys input_method | head -60      # mCurMethodId, mCurClient, mBoun
 adb shell dumpsys window | grep -i -A3 "InputMethod"
 
 # 3. Ciclo de vida / mortes
-adb logcat -s ExpansorIme:I InputMethodManager:I InputMethodService:I
+adb logcat -s TecladoExpansor:I InputMethodManager:I InputMethodService:I
 adb shell am crash com.expansor               # mata o processo MAS mantém a seleção do teclado
 # (am force-stop faz o sistema voltar ao Gboard — é comportamento esperado)
 
@@ -983,7 +983,7 @@ adb shell settings put secure show_ime_with_hard_keyboard 1
 ```
 
 Notas:
-- `ime enable` exige a forma **curta** (`pacote/.ime.ExpansorIme`); a forma longa responde `Unknown input method` quando o teclado ainda não está habilitado (validado no projeto).
+- `ime enable` exige a forma **curta** (`pacote/.ime.TecladoExpansor`); a forma longa responde `Unknown input method` quando o teclado ainda não está habilitado (validado no projeto).
 - `connectedDebugAndroidTest` desinstala o app e derruba a seleção do teclado — os E2E do projeto rodam com `adb shell am instrument`.
 - O emulador Android 15 é um proxy razoável para o Android 15 da Motorola, mas **não** cobre o gerenciador de bateria da Motorola; a validação no aparelho físico é obrigatória antes de considerar o IME "pronto" (ver `docs/ACCESSIBILITY_VALIDATION.md`, com a ressalva de que acessibilidade está fora de escopo).
 
@@ -1022,7 +1022,7 @@ Notas:
 - `SentenceSuggestionsInfo` — https://developer.android.com/reference/android/view/textservice/SentenceSuggestionsInfo
 - `TextInfo` — https://developer.android.com/reference/android/view/textservice/TextInfo
 - `ClipboardManager` — https://developer.android.com/reference/android/content/ClipboardManager
-- `Settings` / `Settings.Secure` — https://developer.android.com/reference/android/provider/Settings.Secure
+- `Configuracoes` / `Configuracoes.Secure` — https://developer.android.com/reference/android/provider/Configuracoes.Secure
 - `HapticFeedbackConstants` — https://developer.android.com/reference/android/view/HapticFeedbackConstants
 - `AudioManager` — https://developer.android.com/reference/android/media/AudioManager
 - `SpeechRecognizer` — https://developer.android.com/reference/android/speech/SpeechRecognizer

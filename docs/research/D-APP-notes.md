@@ -9,14 +9,14 @@ Escopo de arquivos deste agente:
 core/backup/BackupModels.kt      resultados e modos de importação
 core/backup/BackupCodec.kt       codec JSON puro (JVM-testável)
 core/backup/BackupService.kt     IO via ContentResolver (SAF)
-ui/MainActivity.kt               atividade única + shell Compose
+ui/AtividadePrincipal.kt               atividade única + shell Compose
 ui/Navigation.kt                 Screen + Navigator (pilha com rememberSaveable)
-ui/TextSearch.kt                 busca sem acento e sem caixa
+ui/BuscaDeTexto.kt                 busca sem acento e sem caixa
 ui/ImeStatus.kt                  leitura do estado real do IME no sistema
 ui/components/AppComponents.kt   blocos de UI reutilizáveis
 ui/theme/{Theme,Type}.kt         Material 3 derivado de AccentPalette
 ui/screens/*.kt                  as seis telas
-ui/viewmodel/*.kt                ViewModels (Application -> AppContainer)
+ui/viewmodel/*.kt                ViewModels (Application -> ContainerDoApp)
 res/values/strings_ui.xml        pt-BR (default)
 res/values-en/strings_ui.xml     inglês (espelho, mesmas 232 chaves)
 res/drawable/ic_app_*.xml        ícones próprios (nenhum pacote de ícones extra)
@@ -30,19 +30,19 @@ test/.../BackupCodecTest.kt      30 testes do codec
 | Status / Início | `ui/screens/HomeScreen.kt` | cartão de estado do IME (instalado / ativado / em uso), botões "Ativar nas configurações" (`ACTION_INPUT_METHOD_SETTINGS`) e "Escolher teclado" (`InputMethodManager.showInputMethodPicker`), contadores (comandos, ativos, palavras), entradas para Comandos, Ajustes, Dicionário, Backup e Como usar, aviso de privacidade |
 | Lista de comandos | `ui/screens/CommandListScreen.kt` | busca (nome/gatilho/texto, sem acento e sem caixa), gatilho em chip monoespaçado `/bomdia`, nome, prévia do texto, switch de ativo, estrela de favorito, menu (editar / duplicar / excluir com confirmação), FAB, estados vazios, contadores |
 | Editor | `ui/screens/CommandEditScreen.kt` | nome, gatilho com prefixo visível e validação ao vivo pelo `TriggerValidator`, corpo multilinha, barra de chips que insere `{{nome}} {{data}} {{hora}} {{ano}} {{dia_semana}}` **no cursor**, prévia ao vivo com `VariableParser.render`, botão "Testar" (diálogo, não envia nada), três switches (ativo, favorito, confirmar), erros inline, bloqueio de gatilho duplicado |
-| Ajustes | `ui/screens/SettingsScreen.kt` | todos os campos de `Settings`: tema, paleta de destaque (com bolinha da cor real), altura do teclado (5 presets + barra proporcional de prévia), linha de números, bordas, prévia da tecla, faixa de sugestões, vibração + intensidade (1–4), som, ponto com dois espaços, espaço move cursor, maiúscula automática, pontuação inteligente, idioma, bilíngue, sugestões, próxima palavra, autocorreção + nível, aprendizado de palavras, corretor do sistema, prefixo (1–2 caracteres, validado), ativação, sugestão de comandos, botão de comandos, emojis + limite de recentes, área de transferência, voz. Cada linha tem uma explicação de uma linha |
+| Ajustes | `ui/screens/SettingsScreen.kt` | todos os campos de `Configuracoes`: tema, paleta de destaque (com bolinha da cor real), altura do teclado (5 presets + barra proporcional de prévia), linha de números, bordas, prévia da tecla, faixa de sugestões, vibração + intensidade (1–4), som, ponto com dois espaços, espaço move cursor, maiúscula automática, pontuação inteligente, idioma, bilíngue, sugestões, próxima palavra, autocorreção + nível, aprendizado de palavras, corretor do sistema, prefixo (1–2 caracteres, validado), ativação, sugestão de comandos, botão de comandos, emojis + limite de recentes, área de transferência, voz. Cada linha tem uma explicação de uma linha |
 | Dicionário pessoal | `ui/screens/DictionaryScreen.kt` | lista, adicionar, remover, busca, contagem, explicação "nunca sai do aparelho" |
 | Backup | `ui/screens/BackupScreen.kt` | exportar (`CreateDocument`), importar (`OpenDocument`), modo Mesclar/Substituir com descrição do que cada um faz, confirmação antes de substituir, snackbar de resultado, diálogo com o motivo exato da recusa, aviso de que nada vai para a nuvem |
 | Onboarding | `ui/screens/OnboardingScreen.kt` | 5 passos, barra de progresso, estado **real** de ativado/selecionado, botões que abrem as telas do Android, "Pular", grava `onboardingCompleted` |
 
-Telas de sistema abertas: `Settings.ACTION_INPUT_METHOD_SETTINGS` e o seletor do próprio
+Telas de sistema abertas: `Configuracoes.ACTION_INPUT_METHOD_SETTINGS` e o seletor do próprio
 `InputMethodManager` (um app não pode escolher o IME por conta própria).
 
 ## 2. Modelo de navegação
 
 Sem `navigation-compose` (não é dependência do projeto e não precisamos dela):
 
-* `sealed interface Screen` com sete destinos (`Home`, `Commands`, `CommandEdit`, `Settings`,
+* `sealed interface Screen` com sete destinos (`Home`, `Commands`, `CommandEdit`, `Configuracoes`,
   `Dictionary`, `Backup`, `Onboarding`);
 * `class Navigator` guarda um `SnapshotStateList<Screen>`; `current`/`canGoBack` são lidos
   dentro do Compose, então a recomposição acontece exatamente quando a pilha muda;
@@ -54,11 +54,11 @@ Sem `navigation-compose` (não é dependência do projeto e não precisamos dela
   `CommandEditViewModel` é criado com `viewModel(key = "edit:<sessão>")`, então sair e entrar de
   novo abre um formulário limpo, enquanto girar a tela mantém o ViewModel e o que estava
   digitado;
-* o teclado abre o app em uma tela específica via `MainActivity.EXTRA_SCREEN`
+* o teclado abre o app em uma tela específica via `AtividadePrincipal.EXTRA_SCREEN`
   (`settings`, `commands`, `backup`, `dictionary`, `onboarding`), lido no `onCreate` (só quando
   `savedInstanceState == null`) e no `onNewIntent`, e consumido uma única vez.
 
-ViewModels: `AndroidViewModel` que lê `(application as ExpansorApp).container` — nenhuma
+ViewModels: `AndroidViewModel` que lê `(application as AplicativoExpansor).container` — nenhuma
 injeção nova. Todos os estados vêm dos `StateFlow` dos repositórios, ou seja, o que a tela
 mostra é o que o teclado usa.
 
@@ -164,11 +164,11 @@ Emulador (observado nas capturas, não inferido):
    atual do modelo, altura *Medium · 332 dp*).
 
 Não foi possível concluir, porque o emulador estava sendo usado ao mesmo tempo por outro
-agente (uma `TypeTestActivity` do mesmo package ficava em primeiro plano e o auto mode do
+agente (uma `AtividadeDeTesteDeDigitacao` do mesmo package ficava em primeiro plano e o auto mode do
 harness bloqueou novas ações de direção do emulador): o fluxo "criar comando pela UI →
 `files/commands.json`" e o teste de alternar um switch e reabrir o app não foram observados
 por este agente. O caminho de dados equivalente é coberto pelos testes do codec e pelo
-repositório (`CommandRepository.add`), mas a passada de ponta a ponta pela interface **não**
+repositório (`RepositorioDeComandos.add`), mas a passada de ponta a ponta pela interface **não**
 foi verificada aqui.
 
 ## 5. Limitações conhecidas
@@ -176,10 +176,10 @@ foi verificada aqui.
 * Um app não pode escolher nem ativar um IME: só abrir as telas do sistema. Por isso o cartão
   de estado mostra "Ativar nas configurações" e "Escolher teclado" em vez de um botão mágico.
 * A detecção de "teclado em uso" usa `InputMethodManager.getCurrentInputMethodInfo()`
-  (API 34+) e cai para `Settings.Secure.DEFAULT_INPUT_METHOD` nas versões anteriores. Em ROMs
+  (API 34+) e cai para `Configuracoes.Secure.DEFAULT_INPUT_METHOD` nas versões anteriores. Em ROMs
   que escondem a lista de IMEs a leitura pode falhar; nesse caso o campo é `null` e a tela
   escreve "Não verificado" em vez de mentir.
-* `Settings.Secure.DEFAULT_INPUT_METHOD` reflete a última escolha do usuário; se ele trocar de
+* `Configuracoes.Secure.DEFAULT_INPUT_METHOD` reflete a última escolha do usuário; se ele trocar de
   teclado e voltar ao app sem reabrir o cartão, o valor é relido a cada `ON_RESUME`.
 * O backup não inclui os emojis recentes nem o cache de aprendizado do teclado: são dados
   derivados, recriados com o uso, e ficam fora do arquivo de propósito.
@@ -191,7 +191,7 @@ foi verificada aqui.
 Enquanto este app foi escrito, **outro agente escreveu uma segunda UI de gerenciamento no
 mesmo módulo**, no mesmo pacote `com.expansor.keyboard.ui`:
 
-* `ui/AppNavigation.kt`, `ui/MainActivity.kt` (foi sobrescrito por este agente no fim),
+* `ui/AppNavigation.kt`, `ui/AtividadePrincipal.kt` (foi sobrescrito por este agente no fim),
   `ui/HomeScreen.kt`, `ui/CommandsScreen.kt`, `ui/SettingsScreen.kt`,
   `ui/DictionaryScreen.kt`, `ui/BackupScreen.kt`, `ui/OnboardingScreen.kt`,
   `ui/KeyboardAccess.kt`, `ui/BackupDocument.kt`, `ui/theme/ExpansorTheme.kt`;
@@ -203,11 +203,11 @@ as duas telas de mesmo nome ficam em pacotes diferentes (`ui.HomeScreen` vs
 `ui.screens.HomeScreen`), as strings deste app foram para **`strings_ui.xml`** (`values/` e
 `values-en/`, 232 chaves espelhadas) e o tema Material 3 deste app chama-se
 **`ExpansorAppTheme`** (`ui/theme/Theme.kt`), porque `ExpansorTheme` já existia em
-`ui/theme/ExpansorTheme.kt`. `MainActivity` é o ponto único: a versão atual é a deste agente
+`ui/theme/ExpansorTheme.kt`. `AtividadePrincipal` é o ponto único: a versão atual é a deste agente
 e é a que abre as telas de `ui/screens`. Quem for entregar o app deve apagar um dos dois
-conjuntos — apagar o outro conjunto de telas, ou trocar o `MainActivity` para
+conjuntos — apagar o outro conjunto de telas, ou trocar o `AtividadePrincipal` para
 `ExpansorAppShell` — e não deixar os dois.
 
-Também apareceu no APK, vindo de outro agente, uma `TypeTestActivity`
-(`com.expansor.keyboard.debug/com.expansor.keyboard.debug.TypeTestActivity`), que ocupa a tela
+Também apareceu no APK, vindo de outro agente, uma `AtividadeDeTesteDeDigitacao`
+(`com.expansor.keyboard.debug/com.expansor.keyboard.debug.AtividadeDeTesteDeDigitacao`), que ocupa a tela
 do emulador e atrapalhou a verificação; ela fica fora do escopo deste agente.

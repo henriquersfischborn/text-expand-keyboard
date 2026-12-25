@@ -67,8 +67,8 @@ Android Studio nem de NDK — não há código nativo.
 
 # instalar no aparelho conectado
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell ime enable  com.expansor.keyboard.debug/com.expansor.keyboard.ime.ExpansorIme
-adb shell ime set     com.expansor.keyboard.debug/com.expansor.keyboard.ime.ExpansorIme
+adb shell ime enable  com.expansor.keyboard.debug/com.expansor.keyboard.ime.TecladoExpansor
+adb shell ime set     com.expansor.keyboard.debug/com.expansor.keyboard.ime.TecladoExpansor
 ```
 
 O passo a passo completo (celular, emulador, depuração sem fio, assinatura do release, o que fazer
@@ -86,7 +86,7 @@ quando o teclado "desaparece" depois de atualizar) está em
 ```
 app/src/main/java/com/expansor/keyboard/
 ├── ime/                  ← o teclado (InputMethodService)
-│   ├── ExpansorIme.kt        serviço, ciclo de vida, despacho de teclas
+│   ├── TecladoExpansor.kt        serviço, ciclo de vida, despacho de teclas
 │   ├── keyboard/             desenho das teclas, layouts, tema, ícones
 │   └── panels/               emoji, comandos, área de transferência, formulário de variáveis
 ├── core/                 ← regras puras, testáveis na JVM
@@ -98,7 +98,7 @@ app/src/main/java/com/expansor/keyboard/
 │   ├── store/                comandos (JSON atômico), configurações (DataStore), dicionário
 │   └── backup/               exportar/importar com validação
 ├── ui/                   ← app administrativo (Compose)
-└── EngineFactories.kt    ← liga léxico + sugestão + autocorreção + spell checker
+└── FabricasDeMotores.kt  ← liga léxico + sugestão + autocorreção + spell checker
 
 app/src/main/assets/      ← léxico pt-BR/en, bigramas, catálogo de emojis (offline)
 app/src/test/             ← testes unitários (JVM)
@@ -112,9 +112,9 @@ docs/                     ← documentação e relatórios de pesquisa
 ## Testes
 
 ```bash
-./gradlew testDebugUnitTest        # 236 testes de JVM
+./gradlew testDebugUnitTest        # 270 testes de JVM
 ./gradlew assembleDebugAndroidTest # compila os testes de dispositivo
-adb shell am instrument -w -e class com.expansor.keyboard.e2e.ImeEndToEndTest \
+adb shell am instrument -w -e class com.expansor.keyboard.e2e.TesteDePontaAPontaDoTeclado \
   com.expansor.keyboard.debug.test/androidx.test.runner.AndroidJUnitRunner
 ```
 

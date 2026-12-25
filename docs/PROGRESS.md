@@ -19,10 +19,10 @@ justificado com o motivo de não estar.
 
 ## Integrações (o marcador `WIRING_PENDING` não existe mais no código)
 
-- [x] `EngineFactories` → `EngineSuggestionProvider`, `PolicyAutocorrectEngine`,
-      `SystemSpellCheckerProvider`.
-- [x] `ExpansorIme.createEmojiPanel` → `EmojiPanelView`; `AppContainer.emojiRepository`.
-- [x] `MainActivity` com as constantes `EXTRA_SCREEN*`.
+- [x] `FabricasDeMotores` → `ProvedorDeSugestoesDoMotor`, `MotorDeAutocorrecaoPorPolitica`,
+      `ProvedorDeCorretorDoSistema`.
+- [x] `TecladoExpansor.criarPainelDeEmoji` → `VistaDoPainelDeEmoji`; `ContainerDoApp.repositorioDeEmoji`.
+- [x] `AtividadePrincipal` com as constantes `EXTRA_TELA_*`.
 
 ## Pendências de conteúdo
 
@@ -37,9 +37,9 @@ justificado com o motivo de não estar.
 ## Decisões arquiteturais (resumo)
 
 1. IME nativo em Kotlin, do zero, sem NDK e sem acessibilidade.
-2. Uma única `View` desenhada com `Canvas` (`KeyboardView`), com `ExploreByTouchHelper`
+2. Uma única `View` desenhada com `Canvas` (`VistaDoTeclado`), com `ExploreByTouchHelper`
    publicando um nó virtual por tecla — inclusive os itens do popup de acentos.
-3. Palavra em composição espelhada no `TypingEngine`, autocorreção decidida no commit da palavra.
+3. Palavra em composição espelhada no `MotorDeDigitacao`, autocorreção decidida no commit da palavra.
 4. Léxico local (assets) + `SpellCheckerSession` como suplemento opcional.
 5. Comandos em JSON atômico; configurações em DataStore; dicionário pessoal em JSON.
 6. App administrativo em Compose/Material 3, navegação por estado (sem dependência extra).
@@ -53,15 +53,15 @@ desempenho) e entregaram `docs/review/*.md`. Uma auditoria técnica independente
 (`docs/AUDIT_REPORT.md`). O que mudou no código por causa disso:
 
 - [x] Busca dos painéis (emoji, comandos) passou a ser digitável: as teclas ficam visíveis abaixo
-      do painel e todo caractere vai para o `PanelTextSink` (`ExpansorIme.applyPanelLayout`).
+      do painel e todo caractere vai para o `DestinoDeTextoDoPainel` (`TecladoExpansor.aplicarLayoutDoPainel`).
 - [x] Espaçamento inteligente: sem espaço duplicado depois de pontuação, sem espaço no meio de
-      e-mail/URL/decimal (`TypingEngine.onSpace`, `TextRules.punctuationContinuesSyntax`).
+      e-mail/URL/decimal (`MotorDeDigitacao.espacoPressionado`, `RegrasDeTexto.pontuacaoContinuaSintaxe`).
 - [x] Ativação automática de comando funciona (espaço, pontuação e enter).
 - [x] Shift/caps redesenham os rótulos; o nó da tecla publica `isSelected`/`isChecked`.
 - [x] Backspace contínuo não apaga um caractere a mais ao soltar (e tem limite de repetições).
 - [x] Popup de acentos: `ACTION_LONG_CLICK` abre as variantes (todas alcançáveis) e a barra de
       espaço alterna idioma por ação de acessibilidade.
-- [x] Escrita em disco atômica e ordenada (`AtomicFiles` + revisão monotônica); carga inicial
+- [x] Escrita em disco atômica e ordenada (`ArquivosAtomicos` + revisão monotônica); carga inicial
       assíncrona, sem IO na thread principal.
 - [x] A área de transferência só é lida quando o painel abre.
 - [x] O corretor do sistema não é consultado em campo com `NO_PERSONALIZED_LEARNING`, e uma
@@ -69,5 +69,5 @@ desempenho) e entregaram `docs/review/*.md`. Uma auditoria técnica independente
 - [x] Painel de comandos não abre em campo sensível; chips de favorito não aparecem lá.
 - [x] Back fecha o painel antes de esconder o teclado; o painel Ferramentas abre emoji e
       transferência de verdade.
-- [x] 8 testes de regressão novos na JVM (`TypingEngineTest`) + 2 testes de ponta a ponta
+- [x] 8 testes de regressão novos na JVM (`TesteDoMotorDeDigitacao`) + 2 testes de ponta a ponta
       (busca de emoji; popup de acentos lido pelo serviço de acessibilidade).

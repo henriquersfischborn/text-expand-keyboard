@@ -10,10 +10,15 @@ Um teclado Android completo (português + inglês, com corretor e sugestões) em
 ### Digitar
 - Toque nas letras. O teclado já começa com maiúscula no início da frase e depois de ponto final
   (configurável).
-- **Shift** (`⇧`): um toque deixa a próxima letra maiúscula; **dois toques** ligam o caps lock;
-  mais um toque desliga.
-- **Backspace** (`⌫`): apaga um caractere; segurando, apaga continuamente; na linha de símbolos
-  existe a mesma tecla à direita.
+- **Shift** (`⇧`): um toque deixa a próxima letra maiúscula — o ícone fica **preenchido** e volta ao
+  contorno assim que a letra sai. **Dois toques rápidos** ligam o caps lock: o ícone fica preenchido
+  **com uma barra embaixo**, e mais um toque desliga.
+- **Backspace** (`⌫`): apaga um caractere; na linha de símbolos existe a mesma tecla à direita.
+  **Com texto selecionado** (seleção por toque longo no campo ou "selecionar tudo"), ele apaga a
+  seleção inteira — e só ela.
+  **Segurando**: apaga primeiro letra por letra, e depois de cerca de um segundo passa a apagar
+  **palavra por palavra** (o comportamento do Gboard) — solte quando tiver apagado o que queria.
+  Se o dedo escorregar para fora da tecla e voltar, ele continua apagando.
 - **Espaço**: insere espaço. **Toque duplo** troca o espaço por ponto final + espaço.
   **Toque longo** alterna entre português e inglês (o rótulo `PT · EN` na barra mostra a ordem).
   **Arrastar para os lados** move o cursor.
@@ -32,16 +37,26 @@ Um teclado Android completo (português + inglês, com corretor e sugestões) em
 ### Emojis
 - O botão `😊` na barra inferior abre o seletor, com categorias, busca por nome em português ou
   inglês, recentes e tons de pele (toque longo em emojis que aceitam tom).
+- O seletor ocupa a tela do teclado: **as teclas de letras somem** e sobra espaço para os emojis.
+  Arraste para cima e para baixo na grade para percorrer a categoria.
+- Precisa procurar um emoji pelo nome? Toque na barra de **busca**, no topo: as teclas voltam para
+  você digitar o filtro (e o que você digita ali nunca vai para o aplicativo). Escolher um emoji,
+  tocar em **✕** ou em uma categoria devolve a tela só para os emojis.
+- A tecla `12`/`34` (uma em cima da outra, entre `ABC` e a barra de espaço) abre o teclado numérico.
 
 ### Corretor e sugestões
-- A barra acima do teclado mostra até 3 sugestões. Toque para aceitar.
+- A faixa logo **abaixo** da fileira de ícones mostra até 3 sugestões. Toque para aceitar.
 - A **autocorreção** entra quando você termina a palavra (espaço, pontuação ou enter). Ela nunca
   corrige uma palavra que o dicionário conhece, nomes próprios, CAIXA ALTA, e-mails, sites ou
   comandos.
-- Acabou de ser corrigido e não gostou? Toque em **Desfazer** na barra ou simplesmente apague: o
-  teclado devolve o que você digitou.
+- Acabou de ser corrigido e não gostou? Toque em **Desfazer** na barra: o teclado devolve o que você
+  digitou. O `⌫` **não** desfaz a correção — ele só apaga.
 - Uma palavra nova (nome, marca, gíria) pode ir para o **dicionário pessoal** no app: a partir daí
   ela nunca é corrigida.
+- **Corrigir uma palavra já escrita**: leve o cursor até o fim de uma palavra (seta do teclado ou
+  toque no texto) e a faixa passa a oferecer correções para ela, mesmo que você a tenha digitado há
+  minutos. Um toque troca a palavra no lugar; **Desfazer** devolve a original. Palavras que o
+  dicionário conhece não recebem correção, e a troca nunca acontece sozinha — só por toque.
 - **Ensinar pelo teclado**: quando o teclado corrige (ou sugere trocar) uma palavra que é sua,
   toque no primeiro chip — o que traz exatamente o que você digitou. Isso mantém a palavra e a
   guarda no dicionário pessoal, sem você ter de abrir o app. (Nunca acontece em campo de senha.)
@@ -54,6 +69,13 @@ Em **Configurações → Autocorreção**:
 - **Moderada** (padrão): corrige erros claros e restaura acentos (`nao → não`).
 - **Agressiva**: também corrige erros de digitação prováveis e palavras a duas letras de distância.
 
+Logo abaixo do nível há **Correção pelo contexto** (ligada por padrão). Ela cuida das palavras que
+existem escritas de duas formas — `e`/`é`, `esta`/`está`, `tem`/`têm`, `pais`/`país` — e decide
+pela palavra anterior: `ele esta` vira `ele está`, `o pais` vira `o país`, mas `meus pais` e
+`ele e ela` ficam como estão. Quando a evidência não é decisiva, a grafia certa aparece como chip
+na faixa (digite `ele e` e toque em `é`). Desligada, o teclado continua corrigindo digitação — só
+nunca questiona uma palavra escrita corretamente.
+
 ### Toolbar (a fileira de ícones)
 | Ícone | O que faz |
 |---|---|
@@ -61,7 +83,7 @@ Em **Configurações → Autocorreção**:
 | marca do Expansor | abre o aplicativo de gestão |
 | engrenagem | abre as configurações |
 | prancheta | área de transferência (itens copiados enquanto o teclado esteve aberto) |
-| microfone | digitação por voz (se o aparelho tiver um teclado de voz instalado) |
+| número (`1.0.1`) | a versão instalada — é o que confirma que o APK novo entrou no aparelho |
 
 ---
 
@@ -96,8 +118,8 @@ um espaço (ou pontuação/enter), ele é substituído na hora. O padrão é **C
 nunca "adivinha" que `/bom` era `/bomdia`.
 
 ### Favoritos e acesso rápido
-Marque comandos com a estrela. Quando não há nada para sugerir, os favoritos aparecem na barra
-acima do teclado; e o painel de comandos (ícone de grade) lista todos com busca.
+Marque comandos com a estrela. Quando não há nada para sugerir, os favoritos aparecem na faixa
+abaixo dos ícones; e o painel de comandos (ícone de grade) lista todos com busca.
 
 ---
 
@@ -151,7 +173,6 @@ enviar nada a ninguém.
 | Sugestões e correção | ligar/desligar sugestões, previsão da próxima palavra, autocorreção e nível, corretor do sistema (opcional) |
 | Comandos | prefixo (padrão `/`), modo de ativação, sugestões de comando, botão de comandos |
 | Emojis e clipboard | ligar/desligar, limite de recentes |
-| Voz | exibir o botão de voz na toolbar |
 | Dados | exportar/importar backup, dicionário pessoal |
 
 ---

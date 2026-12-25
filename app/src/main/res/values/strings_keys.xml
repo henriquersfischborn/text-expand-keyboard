@@ -29,10 +29,11 @@
     <string name="key_desc_commands">Comandos</string>
     <string name="key_desc_clipboard">Área de transferência</string>
     <string name="key_desc_tools">Ferramentas</string>
-    <string name="key_desc_voice">Digitação por voz</string>
     <string name="key_desc_undo">Desfazer correção</string>
     <string name="key_desc_open_app">Abrir o aplicativo Expansor</string>
     <string name="key_desc_settings">Configurações do Expansor</string>
+    <!-- O número da versão instalada, na quinta posição da barra de ferramentas. Não é um botão. -->
+    <string name="toolbar_version_desc">Versão %1$s</string>
 
     <!-- space bar hint: the active language pair, as on the reference keyboard -->
     <string name="space_hint_pt">português</string>
@@ -62,7 +63,6 @@
     <string name="panel_tools_title">Ferramentas</string>
     <string name="panel_tools_settings">Configurações</string>
     <string name="panel_tools_clipboard">Área de transferência</string>
-    <string name="panel_tools_voice">Voz</string>
     <string name="panel_tools_emoji">Emojis</string>
     <string name="panel_tools_commands">Comandos</string>
     <!-- Shown when an expansion is refused because the field is a password/number/URI field. -->

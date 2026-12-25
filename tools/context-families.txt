@@ -1,0 +1,390 @@
+# Contexto do corretor — famílias de palavras ambíguas do pt-BR
+#
+# Este arquivo é a curadoria; as contagens não moram aqui. As famílias são as classes de palavras
+# que têm exatamente a mesma forma sem acento (`esta`/`está`, `pais`/`país`, `e`/`é`), e as
+# estatísticas de "palavra anterior -> variante" saem do corpus em tools/build-context.ps1.
+#
+# O que se decide aqui é o que a estatística não sabe: qual forma é palavra legítima do português
+# e qual é apenas erro de digitação que virou "palavra" no corpus.
+#
+#   KEEP <forma>   forma legítima. Só é trocada quando a palavra anterior provar que ela está
+#                  errada ali: "esta" fica em "esta casa" e vira "está" em "ele esta cansado".
+#   DROP <forma>   entrada sem valor (símbolo solto, grafia estrangeira). Sai da família e nunca
+#                  é corrigida.
+#
+# Forma que não aparece em nenhuma das duas listas é tratada como erro provável: quando a
+# variante correta é 15x mais frequente, ela é corrigida sem precisar de contexto — é o caso de
+# "familia" -> "família", "policia" -> "polícia", "voçê" -> "você". Essa é a única situação em
+# que o corretor troca uma palavra que o léxico conhece sem olhar a frase, e ela é reservada ao
+# texto que nunca aparece escrito certo no corpus.
+
+# ---------------------------------------------------------------- palavras de uma ou duas letras
+# Cada acento muda a classe gramatical; a maioria destas nunca pode ser trocada às cegas.
+KEEP a
+KEEP à
+KEEP as
+KEEP às
+KEEP e
+KEEP é
+KEEP há
+KEEP ha
+KEEP dá
+KEEP da
+KEEP dê
+KEEP de
+KEEP sé
+KEEP sê
+KEEP se
+KEEP és
+KEEP pé
+KEEP fã
+KEEP má
+KEEP pá
+KEEP pó
+KEEP nó
+KEEP lá
+KEEP nu
+KEEP nú
+KEEP vó
+KEEP vô
+KEEP vós
+KEEP rã
+KEEP ré
+KEEP si
+KEEP sí
+KEEP tu
+KEEP tú
+KEEP irá
+KEEP cai
+KEEP caí
+KEEP sai
+KEEP saí
+KEEP caia
+KEEP caía
+KEEP saia
+KEEP saía
+KEEP dó
+KEEP sá
+KEEP jó
+KEEP quê
+KEEP ai
+KEEP aí
+
+# ---------------------------------------------------------------- verbos: a forma sem acento existe
+# "tem"/"têm", "ele negocia"/"o negócio": aqui a grafia sem acento é 1a ou 3a pessoa do verbo.
+KEEP amém
+KEEP amem
+KEEP acabara
+KEEP acabará
+KEEP ficara
+KEEP ficará
+KEEP chegara
+KEEP chegará
+KEEP dara
+KEEP dará
+KEEP tomara
+KEEP tomará
+KEEP virá
+KEEP ví
+KEEP vi
+KEEP séria
+KEEP seria
+KEEP dás
+KEEP das
+KEEP bebes
+KEEP bebês
+KEEP bebê
+KEEP bebe
+KEEP várias
+KEEP varias
+KEEP duvida
+KEEP dúvida
+KEEP duvidas
+KEEP dúvidas
+KEEP divida
+KEEP dívida
+KEEP copia
+KEEP cópia
+KEEP negocio
+KEEP negócio
+KEEP anuncio
+KEEP anúncio
+KEEP inicio
+KEEP início
+KEEP principio
+KEEP princípio
+KEEP beneficio
+KEEP benefício
+KEEP alivio
+KEEP alívio
+KEEP premio
+KEEP prêmio
+KEEP divorcio
+KEEP divórcio
+KEEP silencio
+KEEP silêncio
+KEEP contrario
+KEEP contrário
+KEEP cambio
+KEEP câmbio
+KEEP critica
+KEEP crítica
+KEEP critico
+KEEP crítico
+KEEP pratica
+KEEP prática
+KEEP pratico
+KEEP prático
+KEEP publica
+KEEP pública
+KEEP publico
+KEEP público
+KEEP fabrica
+KEEP fábrica
+KEEP especifica
+KEEP específica
+KEEP especifico
+KEEP específico
+KEEP exercito
+KEEP exército
+KEEP deposito
+KEEP depósito
+KEEP transito
+KEEP trânsito
+KEEP vomito
+KEEP vômito
+KEEP circulo
+KEEP círculo
+KEEP liquido
+KEEP líquido
+KEEP orbita
+KEEP órbita
+KEEP formula
+KEEP fórmula
+KEEP mascara
+KEEP máscara
+KEEP evidencia
+KEEP evidência
+KEEP evidencias
+KEEP evidências
+KEEP influencia
+KEEP influência
+KEEP denuncia
+KEEP denúncia
+KEEP agencia
+KEEP agência
+KEEP individuo
+KEEP indivíduo
+KEEP analise
+KEEP análise
+KEEP serie
+KEEP série
+KEEP media
+KEEP média
+KEEP continua
+KEEP contínua
+KEEP continuo
+KEEP contínuo
+KEEP revolver
+KEEP revólver
+KEEP numero
+KEEP número
+
+# ---------------------------------------------------------------- pares de sentido diferente
+KEEP secretaria
+KEEP secretária
+KEEP pais
+KEEP país
+KEEP avô
+KEEP avó
+KEEP vovô
+KEEP vovó
+KEEP mamã
+KEEP papá
+KEEP faca
+KEEP faça
+KEEP facas
+KEEP más
+KEEP mas
+KEEP porquê
+KEEP pôr
+KEEP por
+KEEP pôde
+KEEP pode
+KEEP pôs
+KEEP cortes
+KEEP cortês
+KEEP crista
+KEEP cristã
+KEEP cirurgiã
+KEEP cirurgia
+KEEP vilã
+KEEP vila
+KEEP maça
+KEEP maçã
+KEEP anã
+KEEP ana
+KEEP doído
+KEEP doido
+KEEP louca
+KEEP louça
+KEEP coca
+KEEP coça
+KEEP coco
+KEEP cocô
+KEEP polo
+KEEP pólo
+KEEP metrô
+KEEP metro
+KEEP manha
+KEEP manhã
+KEEP noticia
+KEEP notícia
+KEEP noticias
+KEEP notícias
+KEEP páre
+KEEP pare
+KEEP comitê
+KEEP prós
+KEEP pros
+KEEP pró
+KEEP pro
+KEEP pagã
+KEEP paga
+KEEP maiô
+KEEP maio
+KEEP caca
+KEEP caça
+KEEP voo
+KEEP vôo
+KEEP ideia
+KEEP idéia
+KEEP ideias
+KEEP idéias
+KEEP estreia
+KEEP estréia
+KEEP coreia
+KEEP coréia
+KEEP assembleia
+KEEP assembléia
+KEEP joia
+KEEP jóia
+KEEP joias
+KEEP jóias
+KEEP pêlo
+KEEP pelos
+KEEP pêlos
+KEEP pára
+KEEP para
+KEEP pera
+KEEP pêra
+KEEP sabia
+KEEP sábia
+KEEP gênero
+KEEP gênesis
+
+# ---------------------------------------------------------------- entradas sem valor (DROP)
+# Símbolos soltos e formas estrangeiras que o corpus trouxe como se fossem palavras.
+DROP ó
+DROP ô
+DROP á
+DROP â
+DROP ã
+DROP ás
+DROP âs
+DROP ão
+DROP sô
+DROP ía
+DROP iá
+DROP dã
+DROP ça
+DROP fê
+DROP ãh
+DROP ãhn
+DROP tã
+DROP mã
+DROP pos
+DROP nã
+DROP näo
+DROP es
+
+# ---------------------------------------------------------------- revisão da regra de frequência
+# Estas foram encontradas auditando o que a regra de frequência reescreveria no asset publicado:
+# são formas corretas que perdem para a variante "mais frequente" e por isso precisam do contexto
+# (ou de nada) para mudar. Sem elas, "incômoda" viraria "incomoda" e "Romã" viraria "Roma".
+KEEP forca
+KEEP força
+KEEP incômoda
+KEEP incomoda
+KEEP romã
+KEEP sedã
+KEEP seda
+KEEP saíam
+KEEP saiam
+KEEP tevê
+KEEP tomé
+KEEP acontecera
+KEEP acontecerá
+KEEP bonés
+KEEP blá
+KEEP babá
+KEEP baba
+
+# Nomes próprios: a forma acentuada é a que a pessoa escreveu; a versão sem acento é só a que
+# aparece mais vezes no corpus. Nenhum dos dois lados é "erro" e o teclado não deve escolher.
+KEEP amélia
+KEEP ângela
+KEEP ângelo
+KEEP andré
+KEEP ángel
+KEEP antónio
+KEEP bárbara
+KEEP chloé
+KEEP cláudia
+KEEP érica
+KEEP iván
+KEEP léo
+KEEP maría
+KEEP martín
+KEEP peña
+KEEP simón
+KEEP víctor
+
+# ---------------------------------------------------------------- grafias de Portugal (DROP)
+# Grafia de Portugal com a mesma pronúncia: o corpus de legendas mistura as duas variantes, então
+# a estatística "qual vem depois de que" mede o dialeto dos filmes, não o que o usuário quis. Fora
+# da família, a palavra continua existindo no léxico — só não é alvo de troca automática.
+DROP bebé
+DROP bebés
+DROP cerimónia
+DROP comité
+DROP demónio
+DROP demónios
+DROP género
+DROP génio
+DROP oxigénio
+DROP pénis
+DROP polónia
+DROP prémio
+DROP quilómetros
+# "estás"/"estas": a forma de 2a pessoa é regional no Brasil e "que estas pessoas" é comum.
+DROP estás
+
+# ---------------------------------------------------------------- contextos que não decidem (DROP)
+# Auditoria do asset publicado: nestas famílias a estatística de contexto sempre aponta para a
+# variante mais comum, porque a outra é palavra rara — e palavra rara não é erro. Sem o par, não
+# existe regra: "lã" deixa de poder virar "lá", "vira" deixa de poder virar "virá".
+DROP lã
+DROP hã
+DROP ê
+DROP pê
+DROP vã
+DROP vira
+DROP ira
+DROP vos
+DROP fá
+DROP mamá
+DROP mama
+DROP papa
+DROP faças
+DROP pós

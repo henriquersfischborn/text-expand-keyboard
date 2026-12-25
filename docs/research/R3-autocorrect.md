@@ -51,7 +51,7 @@ Do lado do cliente, `TextServicesManager` expõe `getCurrentSpellCheckerInfo()`,
 **Por que isso desqualifica a API para um IME:**
 
 1. **Granularidade de sentença, não de palavra.** `TextInfo` carrega uma frase inteira; a resposta é um `SuggestionsInfo` para a frase. Um teclado precisa de candidatos para a palavra que está sendo digitada, com pontuação de confiança, em <5 ms.
-2. **É um serviço de terceiro, resolvido por `Settings`.** O provedor efetivo é o app que o usuário tiver selecionado em "Corretor ortográfico" do sistema — não é garantido, não é versionado conosco, e podemos herdar um provedor que não fala português.
+2. **É um serviço de terceiro, resolvido por `Configuracoes`.** O provedor efetivo é o app que o usuário tiver selecionado em "Corretor ortográfico" do sistema — não é garantido, não é versionado conosco, e podemos herdar um provedor que não fala português.
 3. **IPC + modelo externo.** Cada consulta atravessa um processo separado, com serialização de `TextInfo`/`SuggestionsInfo`. A latência é ordens de grandeza acima do que um IME tolera por tecla.
 4. **Não expõe frequência, ranking nem bigramas.** O `SuggestionsInfo` devolve `String[]` + flags. Sem contagem de uso não há como ordenar candidatos nem prever a próxima palavra.
 5. **Contrato pensado para leitura, não para digitação.** A própria descrição da classe a apresenta como "per client functionality of SpellCheckerService", voltada a apps que revisam texto.
@@ -202,7 +202,7 @@ Hunspell é C++. Sem NDK não há como compilar o `libhunspell` nem carregar `.s
 Para cada idioma, carregadas uma vez:
 
 ```kotlin
-class Lexicon(
+class Lexico(
     val chars: CharArray,      // todas as palavras concatenadas, ordem lexicográfica
     val offsets: IntArray,     // offsets[i] = início da palavra i em chars; size = n+1
     val freq: IntArray,        // frequência absoluta da palavra i

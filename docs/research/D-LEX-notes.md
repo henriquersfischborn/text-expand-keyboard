@@ -237,15 +237,15 @@ o usuário espera. O resultado nunca contém a própria palavra digitada (compar
 ## 7. API para o IME
 
 ```kotlin
-class LexiconProvider(
+class ProvedorDeLexico(
     context: Context,
-    scope: CoroutineScope,                 // AppContainer.appScope
-    personal: PersonalDictionaryRepository,
+    scope: CoroutineScope,                 // ContainerDoApp.appScope
+    personal: RepositorioDeDicionarioPessoal,
     dispatcher: CoroutineDispatcher = Dispatchers.Default
 ) {
     val status: StateFlow<LexiconStatus>   // Idle | Loading(lang) | Ready(totalDePalavras) | Failed(motivo)
     fun ensureLoaded(language: Language)   // idempotente; nunca carrega na thread chamadora
-    fun lexicon(): Lexicon?                // null até o último idioma pedido ficar pronto
+    fun lexicon(): Lexico?                // null até o último idioma pedido ficar pronto
     fun lexiconFor(language: Language): DictionaryLexicon?
     fun isReady(language: Language): Boolean
     fun wordCount(): Int
@@ -253,7 +253,7 @@ class LexiconProvider(
 }
 ```
 
-Uso esperado (no `ExpansorIme`, uma vez por `onStartInput`):
+Uso esperado (no `TecladoExpansor`, uma vez por `onStartInput`):
 
 ```kotlin
 provider.ensureLoaded(settings.primaryLanguage)
@@ -267,7 +267,7 @@ Regras que o IME precisa respeitar:
 
 * `ensureLoaded` **nunca** bloqueia: chame à vontade; `status`/`lexicon()` dizem se já dá para
   usar. O custo medido é ~0,5–1,0 s para os dois idiomas, em background.
-* `Lexicon.suggest` **não** devolve a palavra digitada e devolve lista vazia para palavra
+* `Lexico.suggest` **não** devolve a palavra digitada e devolve lista vazia para palavra
   pessoal do usuário (o motor nunca "corrige" um nome que o usuário ensinou).
 * `MultiLexicon.contains` já considera o dicionário pessoal (`frequency` devolve
   `PERSONAL_FREQUENCY = 1` para palavra só-pessoal).
@@ -276,8 +276,8 @@ Regras que o IME precisa respeitar:
 * Tudo é seguro para chamar da thread do IME; `DictionaryLexicon`/`MultiLexicon` são imutáveis
   após o carregamento. `LanguageDetector` é **stateful** e pertence a uma sessão de digitação
   (`observer`/`current`), não é thread-safe por escolha.
-* `LexiconProvider` não está ligado no `AppContainer` (arquivo fora da minha propriedade):
-  basta instanciá-lo lá com `LexiconProvider(context, appScope, personalDictionary)`.
+* `ProvedorDeLexico` não está ligado no `ContainerDoApp` (arquivo fora da minha propriedade):
+  basta instanciá-lo lá com `ProvedorDeLexico(context, appScope, personalDictionary)`.
 
 ---
 

@@ -33,7 +33,7 @@ permissão (`VIBRATE`) e sem `INTERNET`.
 |---|---|
 | Pesquisa (código aberto, plataforma Android, Google, design) | `docs/RESEARCH.md`, `docs/research/**` — inclui a conclusão honesta de que não existe API pública do Google para integração com Gboard, nem serviços pagos usados |
 | Arquitetura | `docs/ARCHITECTURE.md`, esqueleto do container e das interfaces |
-| Frontend do teclado | `KeyboardView` (Canvas), grade calibrada pelas três capturas do teclado atual do dono, popup de acentos, painéis |
+| Frontend do teclado | `VistaDoTeclado` (Canvas), grade calibrada pelas três capturas do teclado atual do dono, popup de acentos, painéis |
 | Backend (motores) | léxico trie, sugestão, política de autocorreção, comandos, variáveis, backup |
 | App administrativo | lista/edição de comandos, configurações, onboarding, importação/exportação |
 | QA | `docs/review/QA_REVIEW.md` (gaps de teste e defeitos de comportamento) |
@@ -66,7 +66,7 @@ as do sistema (`sans-serif`).
 ## 4. Como os subsistemas funcionam (resumo)
 
 - **Digitação**: a palavra em edição vive na *região de composição* do editor (`setComposingText`),
-  espelhada em `TypingEngine`. O commit acontece em espaço, pontuação, enter ou troca de tecla, e é
+  espelhada em `MotorDeDigitacao`. O commit acontece em espaço, pontuação, enter ou troca de tecla, e é
   aí — só aí — que a autocorreção decide. Tudo o mais (`deleteSurroundingText`, `KEYCODE_DPAD_*`)
   é revalidado imediatamente antes de tocar no texto.
 - **Sugestões**: léxico em trie (45 884 palavras pt-BR, 46 000 en, bigramas), busca por distância
@@ -81,7 +81,7 @@ as do sistema (`sans-serif`).
   nó por tecla e por item do popup de acentos.
 - **Painéis** (emoji, comandos, transferência, ferramentas, variáveis): vivem na janela do IME. Os
   que precisam de texto (busca) mantêm as teclas na tela e recebem cada caractere por
-  `PanelTextSink`; o que não é consumido é descartado, nunca vai para o app.
+  `DestinoDeTextoDoPainel`; o que não é consumido é descartado, nunca vai para o app.
 - **Dados**: comandos e dicionário pessoal em JSON atômico (temporário único + `ATOMIC_MOVE`,
   revisão monotônica, monitor por arquivo); configurações em DataStore; leitura inicial fora da
   thread principal.
@@ -163,8 +163,8 @@ Roteiro completo em `docs/TEST_REPORT.md` §6. Em resumo:
 # no aparelho, com depuração USB habilitada
 adb install -r app/build/outputs/apk/release/app-release.apk
 # o APK release é assinado com a chave de depuração deste projeto; para distribuir, assine com a sua
-adb shell ime enable  <pacote>/com.expansor.keyboard.ime.ExpansorIme
-adb shell ime set     <pacote>/com.expansor.keyboard.ime.ExpansorIme
+adb shell ime enable  <pacote>/com.expansor.keyboard.ime.TecladoExpansor
+adb shell ime set     <pacote>/com.expansor.keyboard.ime.TecladoExpansor
 ```
 
 No APK debug o pacote é `com.expansor.keyboard.debug`; no release, `com.expansor.keyboard`. O

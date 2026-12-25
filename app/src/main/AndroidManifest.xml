@@ -5,13 +5,13 @@
         Permissions are deliberately minimal.
         * VIBRATE: key-press haptics (the only permission the keyboard needs).
         There is NO INTERNET permission: the keyboard cannot open a socket even if it tried.
-        There is NO RECORD_AUDIO: voice input is delegated to an installed voice IME.
+        There is NO RECORD_AUDIO: the keyboard has no voice input at all.
         There is NO accessibility service of any kind.
     -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
-        android:name=".ExpansorApp"
+        android:name=".AplicativoExpansor"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
@@ -29,7 +29,7 @@
             the new intent through onNewIntent (MainActivity honours it on both paths).
         -->
         <activity
-            android:name=".ui.MainActivity"
+            android:name=".ui.AtividadePrincipal"
             android:exported="true"
             android:label="@string/app_name"
             android:launchMode="singleTask"
@@ -42,7 +42,7 @@
         </activity>
 
         <service
-            android:name=".ime.ExpansorIme"
+            android:name=".ime.TecladoExpansor"
             android:exported="true"
             android:label="@string/ime_name"
             android:permission="android.permission.BIND_INPUT_METHOD">

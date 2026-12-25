@@ -11,8 +11,8 @@ telefone, porque o emulador é x86_64 e roda em um PC, e o Moto G47 é ARM.
 Como reproduzir as medições de JVM (elas imprimem os números no relatório do teste):
 
 ```bash
-./gradlew :app:testDebugUnitTest --tests "com.expansor.keyboard.lang.LexiconBenchmarkTest"
-# os valores saem em app/build/test-results/testDebugUnitTest/TEST-...LexiconBenchmarkTest.xml
+./gradlew :app:testDebugUnitTest --tests "com.expansor.keyboard.lang.TesteDeDesempenhoDoLexico"
+# os valores saem em app/build/test-results/testDebugUnitTest/TEST-...TesteDeDesempenhoDoLexico.xml
 ```
 
 ---
@@ -21,9 +21,10 @@ Como reproduzir as medições de JVM (elas imprimem os números no relatório do
 
 | Artefato | Tamanho | Observação |
 |---|---|---|
-| `app-release.apk` | **2,63 MiB** (2 759 840 bytes) | minify + shrink, assinado com a chave de depuração (fallback documentado) |
-| `app-debug.apk` | 14,23 MiB (14 925 539 bytes) | sem shrinking; é o build usado nos testes de dispositivo |
-| `assets/lexicon/` | 1,90 MB | 4 arquivos de texto (palavras + bigramas, pt-BR e inglês) |
+| `app-release.apk` | **2,82 MiB** (2 959 302 bytes) | minify + shrink, assinado com a chave de depuração (fallback documentado) |
+| `app-debug.apk` | 12,33 MiB (12 930 114 bytes) | sem shrinking; é o build usado nos testes de dispositivo |
+| `assets/lexicon/` | 2,64 MB (2 640 884 bytes) | 5 arquivos de texto (palavras, bigramas e o contexto das palavras ambíguas, pt-BR e inglês) |
+| `assets/lexicon/pt_br_context.txt` | 647 KB | 370 famílias de palavras ambíguas, 42 214 linhas, gerado por `tools/build-context.ps1` |
 | `assets/emoji/emojis.json` | 120 KB | catálogo com nomes e palavras-chave em português |
 
 Sem código nativo, sem fontes embarcadas, sem imagens de emoji: os glifos vêm da fonte do sistema.
@@ -36,13 +37,15 @@ Sem código nativo, sem fontes embarcadas, sem imagens de emoji: os glifos vêm 
 |---|---|---|
 | PSS total do processo (release) | ~104 MiB | `adb shell dumpsys meminfo com.expansor.keyboard` |
 | *Java heap* vivo (release) | ~7,5 MiB | idem |
-| Léxico carregado (pt + en), heap após GC | 6,71 MiB | `LexiconBenchmarkTest`, `Runtime.heapDelta` |
+| Léxico carregado (pt + en, com o contexto das ambíguas), heap após GC | 8,60 MB | `TesteDeDesempenhoDoLexico`, `Runtime.heapDelta` |
 | Léxico — estimativa estrutural | 5,61 MiB | soma dos arrays (trie + bigramas) calculada no teste |
+| Contexto das palavras ambíguas (pt) | ~2 MB | 26 321 contextos; as chaves (`palavra anterior`) são compartilhadas entre famílias |
 
 > **Por que o PSS é alto no emulador:** o *native heap* domina (~85 MiB) e é o ART do emulador
 > x86_64 (JIT, arenas, imagem de boot compartilhada). Em aparelho ARM com o app instalado pelo
-> Play/AOT esse número é muito menor. A medida que importa para o motor é a do léxico: **6,7 MiB**
-> para os dois idiomas, carregados uma vez, fora da thread principal.
+> Play/AOT esse número é muito menor. A medida que importa para o motor é a do léxico: **8,6 MB**
+> para os dois idiomas com o contexto das palavras ambíguas, carregados uma vez, fora da thread
+> principal.
 
 ---
 
@@ -50,10 +53,10 @@ Sem código nativo, sem fontes embarcadas, sem imagens de emoji: os glifos vêm 
 
 | Operação | Média | Pior caso | Observação |
 |---|---|---|---|
-| `suggest` (máx. 3 sugestões) | **87,6 µs** | 849 µs | 2 000 consultas, 99% devolveram algo |
-| `suggest` (máx. 8 sugestões) | 93,1 µs | 901 µs | o teto de 6 chips do produto está no meio |
-| `contains` | ~0,30 µs | — | 3,37 milhões de consultas/s |
-| `predictNext` (bigrama) | 0,39 µs | — | 40 000 chamadas |
+| `sugerir` (máx. 3 sugestões) | **87,6 µs** | 849 µs | 2 000 consultas, 99% devolveram algo |
+| `sugerir` (máx. 8 sugestões) | 93,1 µs | 901 µs | o teto de 6 chips do produto está no meio |
+| `contem` | ~0,30 µs | — | 3,37 milhões de consultas/s |
+| `preverProxima` (bigrama) | 0,39 µs | — | 40 000 chamadas |
 | Carga do léxico pt + en (frio) | **469 ms** | — | fora da thread principal, uma vez por processo |
 
 Alvo do projeto: **menos de 5 ms por consulta**. O pior caso medido é **0,9 ms**, com o motor
@@ -64,11 +67,11 @@ corrigida depois da revisão de desempenho):
 
 * o motor de sugestões **é** consultado a cada letra — é assim que a faixa acompanha a palavra
   sendo digitada —, mas com dois cortes: quando o dicionário já conhece a palavra, a busca difusa
-  no trie é pulada por inteiro (`EngineSuggestionProvider.currentWord`: `if (known) emptyList()`),
-  e o resultado é guardado por palavra (`SuggestionCache`). O caminho caro só é pago para palavra
+  no trie é pulada por inteiro (`ProvedorDeSugestoesDoMotor.palavraAtual`: `if (conhecida) emptyList()`),
+  e o resultado é guardado por palavra (`CacheDeSugestoes`). O caminho caro só é pago para palavra
   desconhecida ou incompleta;
 * o desenho da faixa é adiado e agrupado: os três retornos que a podem atualizar (chip de comando,
-  sugestões, desfazer) passam por `ExpansorIme.renderStrip`, que agenda **um único** render por
+  sugestões, desfazer) passam por `TecladoExpansor.renderizarFaixa`, que agenda **um único** render por
   frame em vez de três;
 * a autocorreção continua decidida **só no commit da palavra** (espaço, pontuação, enter).
 
@@ -96,10 +99,10 @@ desempenho: ao subir o processo do teclado, três leituras de disco aconteciam n
 (DataStore das configurações com `runBlocking`, `commands.json` e `personal_dictionary.json` lidos
 no construtor dos repositórios). Hoje:
 
-* `SettingsRepository` começa com os padrões e é preenchido pelo coletor assíncrono do DataStore;
-* `CommandRepository` e `PersonalDictionaryRepository` carregam em `appScope` (IO) e só publicam
+* `RepositorioDeConfiguracoes` começa com os padrões e é preenchido pelo coletor assíncrono do DataStore;
+* `RepositorioDeComandos` e `RepositorioDeDicionarioPessoal` carregam em `escopoDoApp` (IO) e só publicam
   quando a leitura termina (uma edição feita antes disso vence a leitura, por revisão monotônica);
-* a gravação é atômica (`AtomicFiles`: arquivo temporário único + `ATOMIC_MOVE`) e só a revisão
+* a gravação é atômica (`ArquivosAtomicos`: arquivo temporário único + `ATOMIC_MOVE`) e só a revisão
   mais nova chega ao disco; a checagem de "esta revisão ainda é a mais nova" roda **dentro** do
   `synchronized` por arquivo (é um monitor, não um `Mutex` do kotlinx — a versão anterior deste
   documento dizia `Mutex` e a auditoria flagrou a imprecisão).
@@ -122,14 +125,14 @@ O custo de inicialização do processo não foi medido depois dessa mudança; o 
 | Espaçamento vertical entre fileiras | 18 px ≈ 6,9 dp |
 | Margem lateral | 23 px ≈ 8,8 dp |
 
-Os valores vêm de `KeyboardTheme.kt` (`KeyboardMetrics`) e foram conferidos contra as três
+Os valores vêm de `TemaDoTeclado.kt` (`MetricasDoTeclado`) e foram conferidos contra as três
 capturas do teclado de referência do dono do projeto, e no emulador contra os limites reais dos
 nós de acessibilidade de cada tecla.
 
 **Com um painel de busca aberto** (emoji, comandos) a janela cresce: as teclas continuam com a
 altura acima e o painel ganha até **220 dp** em cima — 336 + 220 = **556 dp** no retrato deste
 emulador (891 dp de altura de tela). Em tela baixa (paisagem) a altura do painel é reduzida por
-`ExpansorIme.typingPanelHeightDp` até o espaço que sobra, com piso de 120 dp; esse caso **não foi
+`TecladoExpansor.alturaDoPainelDeDigitacaoDp` até o espaço que sobra, com piso de 120 dp; esse caso **não foi
 medido**, só calculado.
 
 ---
@@ -148,7 +151,7 @@ Estes números **não** foram medidos, e não vou inventá-los:
 Como medir no aparelho, quando ele estiver disponível:
 
 ```bash
-adb shell am start -W -n com.expansor.keyboard/.ui.MainActivity   # abertura do app
+adb shell am start -W -n com.expansor.keyboard/.ui.AtividadePrincipal   # abertura do app
 adb shell dumpsys meminfo com.expansor.keyboard                    # memória do processo
 adb shell dumpsys gfxinfo com.expansor.keyboard framestats         # jank
 ```

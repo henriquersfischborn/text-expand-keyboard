@@ -46,7 +46,7 @@ contatos, gravação de áudio.
 
 ## 4. Campos sensíveis
 
-`EditorProfile.isSecure(inputType)` é a única definição usada por todo o código:
+`PerfilDoEditor.ehSeguro(tipoDeEntrada)` é a única definição usada por todo o código:
 
 ```kotlin
 TYPE_CLASS_TEXT  + TYPE_TEXT_VARIATION_PASSWORD
@@ -55,14 +55,14 @@ TYPE_CLASS_TEXT  + TYPE_TEXT_VARIATION_WEB_PASSWORD
 TYPE_CLASS_NUMBER + TYPE_NUMBER_VARIATION_PASSWORD
 ```
 
-Com `secure = true`, o `FieldProfile` desliga, no motor (não apenas na interface):
+Com `seguro = true`, o `PerfilDoCampo` desliga, no motor (não apenas na interface):
 
-- sugestões e previsão da próxima palavra (`suggestionsAllowed = false`);
-- autocorreção (o `TypingEngine` não chama o motor de correção);
-- expansão de comandos (`expansionsAllowed = false` — o chip nem aparece, `expandCommand()`
+- sugestões e previsão da próxima palavra (`sugestoesPermitidas = false`);
+- autocorreção (o `MotorDeDigitacao` não chama o motor de correção);
+- expansão de comandos (`expansoesPermitidas = false` — o chip nem aparece, `expandirComando()`
   retorna `false` e o painel de comandos se recusa a abrir: ele mostraria os seus textos, muitos
   deles senhas ou dados pessoais);
-- aprendizado (`learningAllowed = false`);
+- aprendizado (`aprendizadoPermitido = false`);
 - consulta ao corretor do sistema (nunca é feita).
 
 O painel de **área de transferência** continua disponível em campo de senha, de propósito: colar
@@ -80,7 +80,7 @@ guarda essa palavra no dicionário pessoal, porque esse é o sinal mais claro de
 sua. Esse é todo o aprendizado: uma palavra, sem contexto, sem a frase, sem o app onde foi
 digitada. Nunca acontece em campo de senha, campo numérico, campo com
 `IME_FLAG_NO_PERSONALIZED_LEARNING`, nem com "Aprender palavras novas" desligado
-(`Settings.userWordLearning`). O arquivo é o `personal_dictionary.json`, que você pode ver,
+(`Configuracoes.aprendizadoDePalavras`). O arquivo é o `personal_dictionary.json`, que você pode ver,
 editar e apagar em Configurações → Dicionário pessoal.
 
 Campos numéricos e de URL também não recebem sugestões nem expansões, porque ali não fazem sentido.
@@ -88,8 +88,8 @@ Campos numéricos e de URL também não recebem sugestões nem expansões, porqu
 ## 5. Área de transferência
 
 - O `ClipboardManager` é lido **apenas quando o painel de transferência é aberto**
-  (`ClipboardPanelView.onOpen` → `startWatching`; ao fechar ou ao esconder o teclado,
-  `stopWatching`). A versão anterior lia o clip a cada aparição do teclado — a revisão de
+  (`VistaDoPainelDeCopias.aoAbrir` → `iniciarObservacao`; ao fechar ou ao esconder o teclado,
+  `pararObservacao`). A versão anterior lia o clip a cada aparição do teclado — a revisão de
   privacidade apontou a contradição com esta tabela e o comportamento foi corrigido.
 - Os itens ficam **em memória**, no máximo 20, e desaparecem quando o processo do teclado termina.
 - Nada é gravado em disco, nada é enviado a lugar nenhum, e "Limpar" apaga a lista na hora.
@@ -112,7 +112,7 @@ mensagem derivada do texto.
   * ele é opcional e pode ser desligado em **Configurações → Sugestões e correção → Corretor do
     sistema**;
   * o teclado **não o chama** em campo de senha, numérico, de URL, nem em campo que pediu
-    `IME_FLAG_NO_PERSONALIZED_LEARNING` (`FieldProfile.systemSpellCheckerAllowed`);
+    `IME_FLAG_NO_PERSONALIZED_LEARNING` (`PerfilDoCampo.corretorDoSistemaPermitido`);
   * uma resposta que chega atrasada, depois de o usuário mudar de campo, é descartada: o callback
     carrega o id da sessão de campo em que o pedido foi feito.
 - Nenhum texto de campo é enviado para servidores pelo teclado, nem "apenas para melhorar o
@@ -131,7 +131,7 @@ mensagem derivada do texto.
   Compose (UI, Material 3), DataStore, kotlinx-coroutines e kotlinx-serialization. Todas Apache-2.0
   ou MIT, sem SDK de anúncio, análise ou rastreamento.
 - Sem código nativo (não há `.so`), o que elimina uma classe inteira de problemas de memória.
-- `android:exported` só é `true` no serviço do teclado (exigido pelo sistema) e na `MainActivity`
+- `android:exported` só é `true` no serviço do teclado (exigido pelo sistema) e na `AtividadePrincipal`
   (launcher). Não há `ContentProvider`, `BroadcastReceiver` exportado nem `WebView`.
 - Todo arquivo importado é JSON validado com `ignoreUnknownKeys` e limites de tamanho; um arquivo
   corrompido é rejeitado com mensagem, nunca aplicado pela metade.

@@ -29,7 +29,7 @@ Verificado por inspeção do `AndroidManifest.xml` do APK final:
 * O serviço declarado é:
 
   ```xml
-  <service android:name=".ime.ExpansorIme"
+  <service android:name=".ime.TecladoExpansor"
            android:permission="android.permission.BIND_INPUT_METHOD">
       <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
       <meta-data android:name="android.view.im" android:resource="@xml/method"/>
@@ -37,7 +37,7 @@ Verificado por inspeção do `AndroidManifest.xml` do APK final:
   ```
 
 * **Verificado em execução**: com o teclado habilitado apenas por
-  `adb shell ime enable com.expansor.keyboard/.ime.ExpansorIme`, o teclado aparece, digita e
+  `adb shell ime enable com.expansor.keyboard/.ime.TecladoExpansor`, o teclado aparece, digita e
   expande comandos com **todos** os serviços de acessibilidade desligados no emulador.
 
 > Consequência prática: no Moto G47, onde o dono do projeto não consegue habilitar serviços de
@@ -47,13 +47,13 @@ Verificado por inspeção do `AndroidManifest.xml` do APK final:
 
 ## 2. O teclado para quem usa TalkBack
 
-`KeyboardView` é uma única `View` desenhada com `Canvas`. Ela registra um
+`VistaDoTeclado` é uma única `View` desenhada com `Canvas`. Ela registra um
 `ExploreByTouchHelper` (`ViewCompat.setAccessibilityDelegate`) e publica **um nó virtual por
 tecla**, com descrição, limites, estado e ações.
 
 ### 2.1 Evidência medida no emulador (API 35)
 
-Um teste de diagnóstico (`app/src/androidTest/.../e2e/A11yProbeTest.kt`) percorre a árvore de
+Um teste de diagnóstico (`app/src/androidTest/.../e2e/TesteDeAcessibilidade.kt`) percorre a árvore de
 acessibilidade de todas as janelas com o teclado aberto. Trecho real do resultado
 (comando no fim deste documento):
 
@@ -83,7 +83,7 @@ acessibilidade de todas as janelas com o teclado aberto. Trecho real do resultad
   português, "Key b" em inglês. Um teste de ponta a ponta verifica isso indiretamente: ele lê as
   descrições do próprio app e só encontra as teclas porque elas existem.
 
-Título das descrições de teclas especiais (todas mapeadas em `KeyboardView.describeKey`):
+Título das descrições de teclas especiais (todas mapeadas em `VistaDoTeclado.descreverTecla`):
 
 | Tecla | Descrição (pt) |
 |---|---|
@@ -108,13 +108,13 @@ cobertas) e cada item recebe descrição igual ao próprio caractere (`ã`, `á`
 individuais e `ACTION_CLICK`.
 
 **Como isso foi provado (e o que mudou na revisão).** Uma versão anterior deste documento dizia
-que o teste `longPressExposesTheAccentChoices` "encontra o nó `ã`"; a revisão de acessibilidade
+que o teste `toqueLongoExpoeAsOpcoesDeAcento` "encontra o nó `ã`"; a revisão de acessibilidade
 mostrou que essa afirmação não se sustentava do jeito que estava escrita — a leitura por
 `UiDevice` não via os nós do popup. O teste foi reescrito para ler a árvore **pelo serviço de
 acessibilidade** (`UiAutomation`, a mesma árvore que o TalkBack recebe), com o dedo mantido
 pressionado por eventos de ponteiro injetados. Ele agora verifica que, durante o toque longo,
 existe um nó com um caractere acentuado da tecla, em qualquer caixa (`Á`, `À`, `Â`, `Ã`, `Ä`,
-`Å`), e passa em dispositivo real (`ImeEndToEndTest`, 14 testes verdes).
+`Å`), e passa em dispositivo real (`TesteDePontaAPontaDoTeclado`, 14 testes verdes).
 
 Além disso, o `ACTION_LONG_CLICK` de uma tecla com acentos **abre o popup** (antes ele inseria
 direto o primeiro acento, o que tornava as demais variantes inalcançáveis por leitor de tela).
@@ -125,20 +125,20 @@ pt-BR ↔ inglês exigia um gesto físico na barra de espaço.
 
 * **Faixa de sugestões**: os chips são `TextView` com `contentDescription` igual ao rótulo e
   `isFocusable = true`, portanto alcançáveis e ativáveis por leitor de tela. (Também foram a
-  origem de um bug real: um `reset()` removia o listener de clique e os chips paravam de
+  origem de um bug real: um `limpar()` removia o listener de clique e os chips paravam de
   responder — corrigido, ver `TEST_REPORT.md` §4.)
 * **Shift e caps lock**: o nó da tecla de shift publica `isSelected`/`isChecked`, e os rótulos
   das teclas passam a ser desenhados na caixa correta (o teclado era redesenhado sem atualizar as
-  letras — corrigido em `KeyboardView.setShift`).
+  letras — corrigido em `VistaDoTeclado.definirShift`).
 * **Painéis** (comandos, área de transferência, ferramentas, variáveis): são views normais
   (`TextView`/`LinearLayout`), portanto expostas pelo framework.
 * **Busca dentro de painéis**: um painel que precisa de texto (busca de emoji, busca de comando)
-  **mantém as teclas na tela**, abaixo dele (`ExpansorIme.applyPanelLayout`). Todo caractere vai
-  para o painel via `PanelTextSink` e nunca para o app de destino. Antes, o teclado ficava
+  **mantém as teclas na tela**, abaixo dele (`TecladoExpansor.aplicarLayoutDoPainel`). Todo caractere vai
+  para o painel via `DestinoDeTextoDoPainel` e nunca para o app de destino. Antes, o teclado ficava
   invisível com o painel aberto e o campo de busca era impossível de usar — o defeito que a
   revisão de acessibilidade classificou como bloqueador.
 * **Painel de emojis**: a grade é desenhada em `Canvas` e publica nós virtuais próprios
-  (`ExploreByTouchHelper` dentro de `EmojiPanelView`), com um nó por emoji visível.
+  (`ExploreByTouchHelper` dentro de `VistaDoPainelDeEmoji`), com um nó por emoji visível.
 * **Formulário de variáveis**: rótulos e chips são views normais; o campo é um `TextView`
   editável por teclado (nunca um `EditText`, que não receberia teclas dentro da janela do IME).
 
@@ -149,11 +149,11 @@ pt-BR ↔ inglês exigia um gesto físico na barra de espaço.
 ```bash
 # 1. instalar e selecionar o teclado
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell ime enable com.expansor.keyboard.debug/com.expansor.keyboard.ime.ExpansorIme
-adb shell ime set    com.expansor.keyboard.debug/com.expansor.keyboard.ime.ExpansorIme
+adb shell ime enable com.expansor.keyboard.debug/com.expansor.keyboard.ime.TecladoExpansor
+adb shell ime set    com.expansor.keyboard.debug/com.expansor.keyboard.ime.TecladoExpansor
 
 # 2. despejar a árvore de acessibilidade de todas as janelas (logcat, tag A11YPROBE)
-adb shell am instrument -w -e class com.expansor.keyboard.e2e.A11yProbeTest#dumpWindowTree \
+adb shell am instrument -w -e class com.expansor.keyboard.e2e.TesteDeAcessibilidade#despejarArvoreDeJanelas \
   com.expansor.keyboard.debug.test/androidx.test.runner.AndroidJUnitRunner
 adb logcat -d -s A11YPROBE
 
@@ -165,7 +165,7 @@ adb logcat -d -s A11YPROBE
 > janela ativa (o app em primeiro plano), e a janela do IME nunca é a ativa — foi por isso que a
 > primeira tentativa de verificação "não encontrou nenhuma tecla" mesmo com tudo certo. A
 > verificação correta percorre todas as janelas via `UiAutomation`, que é o que o
-> `A11yProbeTest` faz.
+> `TesteDeAcessibilidade` faz.
 
 ---
 
@@ -181,7 +181,7 @@ adb logcat -d -s A11YPROBE
 * O popup de acentos tem foco próprio; a exploração por toque funciona, mas não há teste de
   navegação por gesto dentro dele.
 * A **busca de emoji** agora é exercitada por um teste de ponta a ponta
-  (`emojiSearchIsTypableAndNeverLeaksIntoTheApp`): abre o painel, toca na busca, digita três
+  (`buscaDeEmojiEAEditavelENuncaVazaParaOApp`): abre o painel, toca na busca, digita três
   letras e confirma que o campo do app continua vazio antes de escolher o emoji. O que falta é a
   mesma prova com o TalkBack ligado.
 * **Altura da janela**: com um painel de busca aberto a janela do IME cresce a altura das teclas

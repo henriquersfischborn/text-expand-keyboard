@@ -21,6 +21,10 @@ release-keystore.properties
 build_log.txt
 test_log.txt
 
+# Git worktrees de trabalho paralelo (AGENTS.md §6). Ficam fora da raiz do projeto,
+# em ../expansor-wt/; esta linha protege caso alguém crie um dentro do repositório.
+/expansor-wt/
+
 # Dumps brutos de geração do léxico: baixados de fontes públicas e grandes demais
 # para o git (o Tatoeba en passa de 100 MB). Os assets gerados em
 # app/src/main/assets/lexicon/ são versionados; para regerá-los, veja o cabeçalho

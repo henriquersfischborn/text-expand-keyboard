@@ -166,6 +166,8 @@
     <string name="app_settings_autocorrect_desc">Fixes words while you type.</string>
     <string name="app_settings_autocorrect_level">Autocorrect strength</string>
     <string name="app_settings_autocorrect_level_desc">How far the correction may change what you wrote.</string>
+    <string name="app_settings_contextual_autocorrect">Context-aware correction</string>
+    <string name="app_settings_contextual_autocorrect_desc">Uses the previous word to fix accents and plurals: \"ele e\" becomes \"ele é\", \"ele esta\" becomes \"ele está\".</string>
     <string name="app_settings_user_learning">Learn new words</string>
     <string name="app_settings_user_learning_desc">Remembers words you use often.</string>
     <string name="app_settings_system_spellcheck">System spell checker</string>
@@ -183,9 +185,8 @@
     <string name="app_settings_emoji_desc">Emoji panel with the most used ones.</string>
     <string name="app_settings_clipboard">Clipboard</string>
     <string name="app_settings_clipboard_desc">Panel with the last copied texts.</string>
-    <string name="app_settings_voice">Voice input</string>
-    <string name="app_settings_voice_desc">Hands dictation to the system voice app. Expansor records no audio.</string>
     <string name="app_settings_privacy">All of these settings stay on the device.</string>
+    <string name="app_version">Installed version: %1$s (%2$d)</string>
     <string name="app_settings_choice_selected">%1$s, selected</string>
 
     <!-- ===== dictionary ===== -->

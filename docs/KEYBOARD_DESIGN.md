@@ -8,9 +8,9 @@ sucesso declarado é: *"o mais parecido possível, principalmente no tamanho e n
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ barra de sugestões            30 dp  (3 chips + ícones)      │
+│ toolbar                       34 dp  (4 ícones + a versão)   │
 ├──────────────────────────────────────────────────────────────┤
-│ toolbar de ícones             34 dp  (5 ícones distribuídos) │
+│ barra de sugestões            40 dp  (3 pastilhas)           │
 ├──────────────────────────────────────────────────────────────┤
 │ margem superior              8,75 dp                          │
 │ 1 2 3 4 5 6 7 8 9 0          ~36 dp  (linha de números)      │
@@ -22,24 +22,33 @@ sucesso declarado é: *"o mais parecido possível, principalmente no tamanho e n
 └──────────────────────────────────────────────────────────────┘
 ```
 
-Altura total nos presets (`KeyboardHeight`); a área das teclas é o preset menos a barra e a
+A ordem das duas bandas é decisão do dono do projeto (v1.0.3): os **ícones de configuração em cima**
+e as **recomendações logo abaixo deles**, coladas nas teclas que completam. A `TecladoExpansor`
+monta a coluna nessa ordem (`construirVistaRaiz`), e `aFaixaDeSugestoesFicaAbaixoDaBarraDeFerramentas`
+(Android, emulador/aparelho) falha se elas trocarem de lugar.
+
+Altura total nos presets (`AlturaDoTeclado`); a área das teclas é o preset menos a barra e a
 toolbar:
 
 | Preset | Total (dp) | Teclas (dp, 5 linhas) |
 |---|---|---|
-| **Compacto (padrão)** | **288** | **~36** |
-| Pequeno | 310 | ~40 |
-| Médio | 332 | ~45 |
-| Alto | 356 | ~49 |
-| Extra alto | 384 | ~55 |
+| **Compacto (padrão)** | **298** | **~36** |
+| Pequeno | 320 | ~40 |
+| Médio | 342 | ~45 |
+| Alto | 366 | ~49 |
+| Extra alto | 394 | ~55 |
 
 O preset padrão é o que reproduz as capturas. Medindo `ref-teclado-2` (720 × 1600 px, densidade
 2,0 — tela de 360 dp, que é o aparelho do dono): toolbar de 34 dp, margem de 8,75 dp em volta da
 grade, linhas de 36,5 dp e vãos de 7 dp entre linhas, o que dá **262 dp de teclado visível**. Como
 a barra de sugestões é um requisito deste projeto (nas capturas ela não aparece porque o campo
-estava vazio), ela entra acima, com 30 dp: 262 + 30 ≈ **292 dp**, e o preset **Compacto** de 288 dp
-é o que chega mais perto disso — 224 dp de área de teclas para as mesmas cinco linhas, ou seja
-36 dp por linha contra os 36,5 dp da referência (2 % de diferença).
+estava vazio), ela entra na coluna: 262 + 40 ≈ **302 dp**, e o preset **Compacto** de 298 dp é o que
+chega mais perto disso — **224 dp de área de teclas** para as mesmas cinco linhas, ou seja 36 dp por
+linha contra os 36,5 dp da referência (2 % de diferença).
+
+A faixa nasceu com 30 dp e subiu para **40 dp** na v1.0.5 (as pastilhas encostavam nas bordas da
+banda). Cada preset cresceu os mesmos 10 dp, de modo que a **área das teclas não mudou**: 224 dp no
+Compacto, antes e depois. Quem comprar o teclado mais alto compra teclas maiores, nunca faixa maior.
 
 ## 2. Larguras (pesos)
 
@@ -111,17 +120,29 @@ Na página 2, `<` e `>` movem o cursor (um caractere por toque), exatamente como
 ABC  <  0  [ espaço ]  >  ⏎
 ```
 
+A tecla que abre esta página é de uma coluna só (~30 dp de largura), e o rótulo `1234` não cabia
+nela: o texto atravessava as bordas e aparecia por cima da tecla vizinha. Ela é desenhada em **duas
+linhas**, `12` sobre `34` (`LayoutsDoTeclado` pede a quebra no rótulo, `VistaDoTeclado` desenha uma
+linha por linha). `TesteDeGeometriaDoTeclado` guarda a decisão: falha se o rótulo voltar a ser uma
+linha só.
+
 ## 4. Toolbar
 
-Cinco ícones com peso igual, na mesma ordem das capturas:
+Cinco posições com peso igual, na mesma ordem das capturas:
 
-| Posição | Ícone | Ação |
+| Posição | Conteúdo | Ação |
 |---|---|---|
 | 1 | grade 2×2 | painel de comandos |
 | 2 | marca do Expansor (tecla com linhas crescentes) | abre o aplicativo de gestão |
 | 3 | engrenagem | configurações |
 | 4 | prancheta | área de transferência |
-| 5 | microfone | voz (via teclado de voz do sistema) — **só aparece se existir** um teclado de voz instalado |
+| 5 | `1.0.1` — o `versionName` do APK instalado | **nenhuma**: informa, não é botão |
+
+A quinta posição foi do microfone (digitação por voz) até a versão 1.0.1. A voz saiu do teclado e
+o lugar ficou com o número da versão, que é como o dono confere que o aparelho está rodando o APK
+que ele acabou de compilar — o número vem de `VersaoDoApp`, que lê o `BuildConfig` gerado a partir
+de `app/build.gradle.kts`, nunca de uma constante escrita à mão. O nome é sem o sufixo do build de
+depuração (`-debug`), que não caberia na quinta parte da largura num aparelho de 390 dpi.
 
 ## 5. Paleta
 
@@ -129,22 +150,59 @@ Tema escuro (o das capturas):
 
 | Token | Cor | Uso |
 |---|---|---|
-| `surface` | `#1B1B22` | fundo do teclado, barra e toolbar |
-| `keyBackground` | `#2E2E38` | teclas de caractere e espaço |
-| `keyPressed` | `#3E3E4A` | tecla pressionada |
-| `functionKeyBackground` | `#3B3A57` | shift, backspace, `?123`, `1234`, enter |
-| `functionKeyPressed` | `#4B4A6C` | idem, pressionada |
-| `label` | `#EAEAF0` | letras e símbolos |
-| `hintLabel` | `#A9A9B8` | "PT · EN" na barra de espaço |
-| `accent` | `#A79BF2` (violeta) | chips de comando/desfazer, destaque |
+| `superficie` | `#1B1B22` | fundo do teclado, barra e toolbar |
+| `fundoDaTecla` | `#2E2E38` | teclas de caractere e espaço |
+| `teclaPressionada` | `#3E3E4A` | tecla pressionada |
+| `fundoDaTeclaDeFuncao` | `#3B3A57` | shift, backspace, `?123`, `1234`, enter |
+| `teclaDeFuncaoPressionada` | `#4B4A6C` | idem, pressionada |
+| `rotulo` | `#EAEAF0` | letras e símbolos |
+| `rotuloDeDica` | `#A9A9B8` | "PT · EN" na barra de espaço |
+| `destaque` | `#A79BF2` (violeta) | chips de comando/desfazer, destaque |
 
 Tema claro usa a mesma estrutura com `#EDECF3` de fundo, teclas brancas e funções `#D9D6EA`.
 
 Contraste dos rótulos (WCAG): `#EAEAF0` sobre `#2E2E38` ≈ **12,9:1**; `#EAEAF0` sobre `#3B3A57`
 ≈ **9,8:1**; ambos acima de AAA (7:1). No tema claro, `#1A1922` sobre `#FFFFFF` = 15,3:1.
 
-Sem bordas por padrão: o contraste entre `keyBackground` e `surface` já delimita as teclas, como
+Sem bordas por padrão: o contraste entre `fundoDaTecla` e `superficie` já delimita as teclas, como
 nas capturas. A opção "bordas das teclas" existe nas configurações para quem preferir.
+
+### 5.1 Ícones das teclas
+
+Todos os ícones são desenhados com caminhos em `DesenhosDeIcones`, numa grade 24×24 escalada para a
+tecla — sem asset, sem busca de drawable por tecla, e a cor acompanha o tema.
+
+**Exceção única:** o backspace usa a imagem `res/drawable-nodpi/ic_tecla_backspace.png` (64×64,
+1,2 KB), arte escolhida pelo dono do projeto. Ela entra tingida com a cor do rótulo
+(`PorterDuffColorFilter`), então continua correta no tema claro e no escuro; o caminho antigo
+permanece como fallback para quem chamar o desenho sem a imagem. Ao trocar essa arte, mantenha o
+arquivo quadrado e com o glifo centralizado: o desenho usa o menor lado do retângulo da tecla.
+
+### 5.2 A tecla shift tem três estados — e três desenhos
+
+O ciclo é o do teclado de referência, e cada estado tem um desenho próprio, porque é o desenho que
+diz ao usuário em que modo ele está:
+
+| Estado | Desenho (`IconeDeTecla`) | Como se chega | O que acontece |
+|---|---|---|---|
+| desligado | `SHIFT` — seta em contorno | padrão; também depois do caractere seguinte a um shift de uma letra | tudo em minúscula |
+| **uma letra** | `SHIFT_FILLED` — seta preenchida | **um** toque | a próxima letra sai maiúscula e o shift se apaga |
+| caps lock | `SHIFT_LOCKED` — seta preenchida **com barra embaixo** | **dois toques rápidos** (dentro de `MotorDeDigitacao.JANELA_DO_TOQUE_DUPLO_MS`, 400 ms) | todas as letras saem maiúsculas |
+
+Um segundo toque **depois** da janela desarma o shift em vez de travar. Sem esse prazo, quem
+tocasse de novo — porque no início de uma frase a capitalização automática já desenha as teclas em
+maiúscula e o primeiro toque não muda nada na tela — caía no travamento e via a frase inteira em
+maiúscula. Era o que fazia o shift de uma letra parecer um caps lock ligado (BUG-054).
+
+A capitalização automática e o shift manual são **anunciados em separado** ao `TecladoExpansor`
+(`estadoDeMaiusculasAlterado(maiusculaAtiva, travamentoAtivo, momentaneaAtiva)`): `maiusculaAtiva`
+decide a caixa dos rótulos, e `momentaneaAtiva` escolhe entre `SHIFT` e `SHIFT_FILLED`. Sem essa
+separação o toque do usuário era invisível numa frase que já começava em maiúscula.
+
+E a tecla de letra **sempre manda a letra base** (`AcaoDaTecla.Texto("a")`), mesmo desenhada como
+`A`: quem decide a caixa é o motor, pelo estado dele. Quando a ação carregava a caixa do rótulo,
+qualquer divergência entre o que a view desenhava e o que o motor acreditava mandava maiúsculas que
+o motor não tinha como rebaixar.
 
 ## 6. Feedback e tempos
 
@@ -152,16 +210,80 @@ nas capturas. A opção "bordas das teclas" existe nas configurações para quem
 |---|---|
 | Destaque da tecla | imediato (repintura síncrona no toque) |
 | Pré-visualização da tecla | aparece no `ACTION_DOWN` |
-| Janela de acentos | abre após **380 ms** de toque contínuo |
-| Repetição do backspace | começa após **420 ms**, repete a cada **55 ms**, no máximo 200 vezes, e o toque de soltura **não** apaga outro caractere |
-| Cancelamento | arrastar ~0,55 × altura da tecla para fora |
-| Modo cursor na barra de espaço | ativa ao arrastar **14 dp**; move 1 caractere a cada **9 dp** |
+| Janela de acentos | abre após **380 ms** de toque contínuo; a seleção só muda quando o dedo sai da casa do popup em que desceu — um tremor não escolhe variante (BUG-064), e soltar sem sair digita a letra base |
+| Repetição do backspace | começa após **420 ms**; os **10 primeiros** tiques apagam **um caractere a cada 55 ms** e, a partir do 11º (≈ **1 s** de dedo parado), cada tique apaga **uma palavra a cada 180 ms**. No máximo 200 tiques, e o toque de soltura **não** apaga outro caractere. Dedo que escorrega para fora e volta **reagenda** a repetição: segurar continua apagando |
+| Cancelamento | arrastar ~0,55 × altura da tecla para fora; **voltar para a tecla antes de soltar rearma o toque**, e a decisão final é do ponto onde o dedo **soltou** |
+| Modo cursor na barra de espaço | ativa ao arrastar **14 dp**; move 1 caractere a cada **9 dp**; se o gesto terminar sem ter movido o cursor, a barra de espaço vale como um toque normal e insere o espaço |
 | Idioma (toque longo no espaço) | 380 ms, sem inserir espaço |
 | Ponto por toque duplo no espaço | dois toques em sequência, com espaço simples anterior a uma palavra; se o espaço anterior já existe (por exemplo depois de `.`), o segundo toque **não** empilha outro espaço |
 
+### 6.1 Todo ponto do teclado acerta uma tecla
+
+O acerto do toque é decidido por `DetectorDeToque` (`ime/keyboard/DetectorDeToque.kt`), Kotlin puro
+que a view e os testes de JVM compartilham. Duas regras, nesta ordem:
+
+1. **Dentro do retângulo da tecla, crescido em meio vão**, acerta essa tecla. A folga é o que faz o
+   vão entre duas teclas pertencer a uma delas: as bordas crescidas se encostam exatamente, então
+   não existe pixel morto entre teclas vizinhas.
+2. **Fora de todas**, acerta a **mais próxima** (desempate pelo centro). É o que garante que a
+   moldura de 8,75 dp em volta da grade, o rodapé sob o inset de navegação e o recuo lateral da
+   linha ASDF também respondam. Antes dessa regra, 9,57% da área da view não fazia nada: o toque
+   não digitava, não vibrava e não desenhava a tecla pressionada.
+
+Os **espaçadores** — os recuos invisíveis da linha `ASDFGHJKL` — não digitam, mas um toque neles
+acerta a letra mais próxima: quem mira o `a` pela coluna do `q` digita `a`. Nenhum ponto do teclado
+fica sem resposta.
+
+### 6.2 O apagar segurado muda de unidade
+
+Quem segura o `⌫` meio segundo quer corrigir uma letra; quem continua segurando quer sumir com a
+frase. Corroer letra por letra a 55 ms cada faria o segundo caso esperar dezenas de segundos por um
+parágrafo, então o gesto tem duas fases (o mesmo comportamento do Gboard):
+
+| Fase | Tiques | O que sai | Cadência |
+|---|---|---|---|
+| Caractere | 1º ao 10º | um caractere | 55 ms |
+| Palavra | 11º em diante | a palavra anterior inteira (o espaço que a precede e ela) | 180 ms |
+
+A troca é automática, e acontece em torno de **1 s** de dedo parado (420 ms do atraso inicial +
+10 × 55 ms). A fase de palavra é mais **lenta** por tique, mas leva muito mais texto por segundo; o
+intervalo maior existe porque cada tique custa uma leitura do campo e uma exclusão, e a
+`InputConnection` é um IPC.
+
+A decisão de qual unidade cada tique usa mora em `CadenciaDeApagamento` (`ime/keyboard/`), Kotlin puro
+que a view e `TesteDaCadenciaDeApagamento` compartilham — a view não roda na JVM, então uma regra de
+tempo escrita dentro dela não teria teste. A unidade depende do **número** do tique, não do relógio:
+um `postDelayed` atrasado muda a hora do tique, não a fase. A palavra apagada é a mesma regra do
+`MotorDeDigitacao.apagarPalavra`, que apaga a palavra em composição **inteira** (antes encerrava a
+composição e comia só uma letra).
+
+### 6.3 O que o `⌫` apaga, em ordem
+
+A ordem importa: cada passo existe porque um deles sozinho apagava a coisa errada.
+
+| Ordem | Alvo | Quando |
+|---|---|---|
+| 1 | **o texto selecionado** | há seleção não vazia no campo (`commitText("")`) |
+| 2 | **a palavra em composição**, um caractere | há palavra em composição |
+| 3 | **um caractere antes do cursor** | caso comum |
+
+O passo 1 é o que faltava: `deleteSurroundingText` e `deleteSurroundingTextInCodePoints` agem em
+torno do cursor e **excluem a seleção** por contrato, então com `dia` selecionado em `bom dia` o `⌫`
+apagava o espaço e deixava `dia` destacado (BUG-060). O passo 2 confere no campo que a palavra ainda
+está lá antes de apagar `n` pontos de código — se o app de destino confirmou a região por conta
+própria, ele cai no passo 3 em vez de comer um pedaço da palavra anterior.
+
+O `⌫` **não** revoga autocorreção: corrigir não é provisório, e o apagar apaga (BUG-063, pedido do
+dono). Revogar uma correção é a ação explícita **Desfazer** — a pastilha da faixa e a tecla
+`UNDO_CORRECTION` —, e ela desaparece no primeiro `⌫`, porque depois dele o texto sob o cursor já não
+é o que foi corrigido.
+
+O apagar segurado na fase de palavra usa a mesma ordem: com seleção, o tique apaga a seleção e para
+por ali; sem seleção, apaga a palavra inteira.
+
 ## 7. Acessibilidade do teclado
 
-Uma `View` desenhada com Canvas não expõe nós por padrão. `KeyboardView` registra um
+Uma `View` desenhada com Canvas não expõe nós por padrão. `VistaDoTeclado` registra um
 `ExploreByTouchHelper` que publica **um nó virtual por tecla**:
 
 - `contentDescription` = `R.string.key_desc_*` ("Tecla a", "Apagar", "Espaço", "Números e
@@ -185,6 +307,6 @@ Uma `View` desenhada com Canvas não expõe nós por padrão. `KeyboardView` reg
 4. Alcançar com o polegar: `?123`, vírgula e espaço com a mão direita; shift com a esquerda.
 5. Acentos: toque longo em `a`, `e`, `i`, `o`, `u`, `c` deve abrir a janela com as variantes
    corretas (e maiúsculas quando o shift está ativo).
-6. A calibração está travada por teste: `KeyboardGeometryTest` (JVM, sem aparelho) refaz a mesma
-   aritmética de `KeyboardMetrics` + `KeyboardLayouts` e falha se uma tecla, vão ou margem sair
+6. A calibração está travada por teste: `TesteDeGeometriaDoTeclado` (JVM, sem aparelho) refaz a mesma
+   aritmética de `MetricasDoTeclado` + `LayoutsDoTeclado` e falha se uma tecla, vão ou margem sair
    dos valores medidos nas capturas.
