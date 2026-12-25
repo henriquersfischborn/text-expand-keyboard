@@ -237,6 +237,16 @@ data class Configuracoes(
      */
     @SerialName("contextualAutocorrect") val correcaoPeloContexto: Boolean = true,
     @SerialName("userWordLearning") val aprendizadoDePalavras: Boolean = true,
+    /**
+     * Se o teclado pode aprender as **sequências** de palavras que o usuário escreve (`oi` -> `bom`)
+     * para prever a próxima palavra de uma frase que ele já começou.
+     *
+     * É o que separa um corretor de dicionário de um corretor que acompanha o dono. O que fica no
+     * aparelho são pares de palavras e a contagem de cada par — nunca a frase, nunca o campo de
+     * onde veio. Desligada, o teclado para de aprender *e* de usar o que já aprendeu; apagar o que
+     * existe é a ação "esquecer frases aprendidas" em Configurações → Dicionário pessoal.
+     */
+    @SerialName("personalPhrases") val aprenderFrasesPessoais: Boolean = true,
     @SerialName("systemSpellChecker") val corretorDoSistema: Boolean = true,
 
     // ---- comandos ----

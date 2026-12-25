@@ -88,9 +88,6 @@ class ProvedorDeLexico(
     private val tarefas = HashMap<Idioma, Job>()
     private val resultados = HashMap<Idioma, EstadoDoLexico>()
 
-    @Volatile
-    private var solicitado: Idioma? = null
-
     private val _estado = MutableStateFlow<EstadoDoLexico>(EstadoDoLexico.Ocioso)
 
     /** Estado agregado de todos os idiomas solicitados até agora. */
@@ -101,7 +98,6 @@ class ProvedorDeLexico(
      * Seguro para chamar a cada tecla e de qualquer thread.
      */
     fun garantirCarregado(idioma: Idioma) {
-        solicitado = idioma
         val iniciar: Boolean
         synchronized(trava) {
             if (tarefas.containsKey(idioma) || resultados[idioma] is EstadoDoLexico.Pronto) return
@@ -113,13 +109,13 @@ class ProvedorDeLexico(
     }
 
     /**
-     * O léxico carregado do último idioma passado a [garantirCarregado], ou null enquanto ele ainda
-     * estiver carregando (ou quando falhou ao carregar).
+     * O conhecimento carregado até agora, ou null enquanto nenhum idioma estiver pronto.
+     *
+     * Deliberadamente não depende de qual idioma foi pedido por último: quem pergunta por idioma é
+     * `Lexico.estaCarregado(idioma)`. Amarrar o objeto ao último pedido deixava o corretor inteiro
+     * desligado enquanto o *outro* idioma carregava — e para sempre, se o asset dele faltasse.
      */
-    fun lexico(): Lexico? {
-        val idioma = solicitado ?: return null
-        return if (composto.estaCarregado(idioma)) composto else null
-    }
+    fun lexico(): Lexico? = if (composto.temAlgumIdioma()) composto else null
 
     /** O léxico carregado de um idioma, ou null. */
     fun lexicoDe(idioma: Idioma): LexicoDeDicionario? = composto.lexicoDe(idioma)
@@ -140,7 +136,6 @@ class ProvedorDeLexico(
             pendentes = tarefas.values.toList()
             tarefas.clear()
             resultados.clear()
-            solicitado = null
         }
         pendentes.forEach { it.cancel() }
         composto.idiomasCarregados().forEach { composto.remover(it) }

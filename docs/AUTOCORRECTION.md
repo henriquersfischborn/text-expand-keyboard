@@ -18,8 +18,13 @@ Código: `core/suggest/` (decisão), `core/lang/` (dados e índice), `core/typin
 2. **Falhar fechado.** Campo sensível, léxico ainda carregando, token de comando, URL, e-mail,
    tudo em maiúsculas, CamelCase, palavra com dígito: em qualquer um desses casos o teclado não
    corrige e não sugere.
-3. **Nada de rede, nada de histórico.** O motor roda inteiro no aparelho, sobre assets locais. O
-   app não tem permissão `INTERNET`; não existe telemetria, nem registro de frases digitadas.
+3. **Nada de rede, nada de histórico de frases.** O motor roda inteiro no aparelho, sobre assets
+   locais. O app não tem permissão `INTERNET`; não existe telemetria nem registro do texto digitado.
+   O único dado que o teclado aprende sozinho são **pares de palavras vizinhas** (`oi` → `bom`), com a
+   contagem de cada par — ver §6.1. Não há frase, ordem além do par, data nem campo de origem.
+4. **O corretor tem de estar sempre presente.** Uma faixa vazia é indistinguível de um teclado sem
+   corretor. É por isso que a completude do prefixo (§4), a previsão de frases (§6.1) e o teste de
+   saúde de `TesteDeSaudeDoCorretor` (§12) existem.
 
 ---
 
@@ -149,17 +154,36 @@ continua corrigindo erro de digitação; só não questiona mais uma palavra esc
 
 ## 4. Faixa de sugestões (`ProvedorDeSugestoesDoMotor`)
 
+Ordem das pastilhas, do mais para o menos provável, com a palavra sob o cursor:
+
+1. a própria palavra, quando o léxico/dicionário pessoal a conhece;
+2. a palavra digitada como chip de recusa, quando há algo a corrigir (nunca quando as letras são o
+   começo de uma palavra maior: ali não há correção pendente, há uma palavra inacabada);
+3. a outra grafia de uma palavra ambígua (`ele e` → `é`);
+4. **completudes** — a palavra que começa com o que está sendo digitado (`descul` → `desculpa`,
+   `ningu` → `ninguém`, `realme` → `realmente`);
+5. **continuação de frase** — a próxima palavra provável (`oi b` → `bom`), do modelo pessoal do
+   usuário primeiro e do corpus depois;
+6. correções ortográficas por distância de edição;
+7. candidatas do segundo idioma, sempre por último.
+
 * Com a palavra sob o cursor: até `pedido.limite` chips (teto de 6), ordenados por distância
   ortográfica — com acentos dobrados, `nao` e `não` empatam em zero — e depois por frequência.
 * Se o melhor candidato difere do que foi digitado, **o texto digitado vira o primeiro chip**.
   Recusar a correção custa um toque; nunca é preciso reescrever a palavra.
 * Palavra já conhecida aparece primeiro e não se repete entre os candidatos.
+* **Completude de prefixo** (`Lexico.completar`): a busca por distância de edição não a resolve — as
+  letras que faltam de uma palavra inacabada custam 1,0 cada como inserção, ficam fora do orçamento e
+  a faixa ficava **vazia no meio de `desculpa`, `ninguém`, `realmente`**. A completude desce a trie
+  pelo prefixo e lista os terminais dali para baixo, por frequência. Mede 1,4 µs por consulta
+  (pior caso 18 µs) contra 170 µs da busca por edição.
 * **Capitalização espelhada**: `Qasa` → `Casa`; `cas` → `cas`/`caso`/`casa` conforme a caixa
   digitada. Tudo em maiúsculas é protegido da *correção*, mas ainda recebe *completação* — quem
   digita em caixa alta continua querendo sugestões.
-* Sem palavra sob o cursor e com previsão de próxima palavra ligada: bigramas do modelo
-  (`que` → `você`, `o`, `a`…). Sem bigrama conhecido, a faixa fica vazia — nunca há sugestão
-  aleatória. Depois de fim de frase, a previsão vem capitalizada.
+* Sem palavra sob o cursor e com previsão de próxima palavra ligada: o que o **usuário** escreve
+  depois daquela palavra (§6.1), completado pelos bigramas do corpus (`que` → `você`, `o`, `a`…). Sem
+  nada conhecido, a faixa fica vazia — nunca há sugestão aleatória. Depois de fim de frase, a
+  previsão vem capitalizada.
 * Comandos: enquanto você digita um token (`/bom…`) a faixa **não** lista comandos por prefixo —
   ela fica vazia e só o comando completo ganha o chip de expansão. (Uma versão anterior deste
   documento prometia a lista por prefixo; ela nunca existiu no código. Ver `AUDIT_REPORT.md`.)
@@ -220,7 +244,7 @@ conhece a palavra (`casa` ↛ `cash`), e chips estrangeiros vêm sempre depois d
 
 ---
 
-## 6. Aprendizado: dicionário pessoal
+## 6. Aprendizado: o que o teclado lembra do dono
 
 * O Expansor **não** guarda histórico de digitação. O único dado que sobrevive à sessão é o
   conjunto de palavras do dicionário pessoal (`filesDir/personal_dictionary.json`), que o usuário
@@ -232,6 +256,41 @@ conhece a palavra (`casa` ↛ `cash`), e chips estrangeiros vêm sempre depois d
   campo com `IME_FLAG_NO_PERSONALIZED_LEARNING` (incógnito do app), campo numérico.
 * Palavras do dicionário pessoal nunca são corrigidas e sempre contam como conhecidas nos dois
   idiomas.
+
+---
+
+### 6.1 Frases pessoais — prever a próxima palavra de uma frase sua
+
+É a diferença entre o corretor de um dicionário e o de um teclado que acompanha o dono — o que o
+Gboard chama de histórico pessoal. O corpus sabe que depois de `oi` costuma vir `para`; só o
+aprendizado pessoal sabe que **esta** pessoa escreve `bom`.
+
+**Como aprende.** Toda palavra confirmada (espaço, pontuação, enter ou toque numa previsão) entra no
+modelo com a palavra que veio antes dela: `oi` → `bom` soma 1. Aceitar uma previsão ensina o par como
+qualquer outra confirmação — é o sinal mais forte que existe.
+
+**O que é guardado, exatamente.** Pares de palavras vizinhas e a contagem de cada par, em
+`filesDir/frases_pessoais.tsv` (`oi<TAB>bom<TAB>7`). Nada mais: não há frase, ordem além do par, data,
+hora nem de que campo o texto veio. Um par é a menor unidade capaz de prever, e é o que permite
+apagá-lo por inteiro.
+
+**Onde não aprende.** Campo de senha ou marcado como "sem sugestões", campo com
+`IME_FLAG_NO_PERSONALIZED_LEARNING` (incógnito do app), campo numérico, e com
+`Configuracoes.aprenderFrasesPessoais = false` — a mesma opção que desliga o aprendizado desliga o
+uso do que já foi aprendido. A política mora no perfil do campo, não na UI.
+
+**Tetos.** 4000 pares no total, 8 seguidores por palavra anterior, contagem máxima 60. Cheio, o modelo
+**decai**: todas as contagens caem pela metade e o que chega a zero sai (aprendizado recente vale mais
+que o antigo) e, se ainda não couber, os pares menos frequentes são descartados. A previsão lê apenas
+o balde da palavra anterior, então continua custando o mesmo por mais que o usuário escreva.
+
+**Como aparece.** Duas formas: como continuação de frase (`oi b` → `bom`) e como previsão da próxima
+palavra (`oi ` → `bom`), em ambos os casos antes do corpus.
+
+**Como apagar.** Configurações → Dicionário pessoal → *Frases aprendidas* → **Esquecer**. Gravação
+atrasada (no máximo uma vez a cada 4 s, e ao sair do campo): escrever no disco a cada palavra seria
+E/S no caminho da digitação.
+
 
 ---
 
@@ -280,13 +339,20 @@ framework).
 
 Alvo: **menos de 5 ms por consulta** na thread do IME. Como isso é perseguido:
 
-* `CacheDeSugestoes` evita refazer a mesma consulta (comparação campo a campo, sem alocar chave);
+* `CacheDeSugestoes` evita refazer a mesma consulta (comparação campo a campo, sem alocar chave); a
+  chave inclui a palavra anterior, porque a continuação de frase depende dela;
 * o léxico é consultado uma vez por idioma por consulta, pedindo no máximo 12 candidatos;
 * distância de edição limitada a 2, com saída antecipada por linha;
+* `Lexico.completar` desce a trie pelo prefixo (nenhuma edição) e para em 6 000 nós visitados;
+  medido em **1,4 µs por consulta** (pior caso 18 µs), contra 170 µs da busca por edição;
 * o merge bilíngue só roda quando o idioma principal ficou abaixo do pedido;
 * `TabelaDeAcentos` (≈45 entradas) só é consultado depois de a palavra falhar no léxico, e sempre
   confirmado por `contains`;
-* nada de IO: o léxico é carregado fora da thread principal e o motor só lê memória.
+* nada de IO: o léxico e o modelo de frases são carregados fora da thread principal e o motor só lê
+  memória (o modelo de frases grava em disco com atraso, nunca por palavra).
+
+**Faixa vazia é medida, não suposta:** `TesteDeSaudeDoCorretor` percorre 1500 palavras reais e exige
+uma chip em **todo** prefixo a partir da terceira letra (§12).
 
 Números medidos nesta máquina e no emulador estão em [`PERFORMANCE.md`](PERFORMANCE.md).
 
@@ -300,14 +366,19 @@ Números medidos nesta máquina e no emulador estão em [`PERFORMANCE.md`](PERFO
 | desligar tudo | Configurações → Autocorreção (interruptor geral) |
 | desligar só a previsão de próxima palavra | Configurações → Previsão de próxima palavra |
 | desligar só o corretor do sistema | Configurações → Corretor ortográfico do sistema |
-| desligar só o aprendizado | Configurações → Aprender palavras novas |
+| desligar só o aprendizado de palavras | Configurações → Aprender palavras novas |
+| desligar só o aprendizado de frases | Configurações → *Frases que eu uso* |
+| apagar o que o teclado aprendeu de frases | Configurações → Dicionário pessoal → *Frases aprendidas* → Esquecer |
 | ensinar uma palavra à mão | Configurações → Dicionário pessoal |
 | mudar margens/frequências | `MotorDeAutocorrecaoPorPolitica` (constantes no companion) |
 | mudar quantidade de chips | `ProvedorDeSugestoesDoMotor` / `Configuracoes` (`limite` no pedido) |
+| mudar quantas completudes/continuações cabem | `LIMITE_DE_COMPLETACOES`, `MAXIMO_DE_CONTINUACOES` |
+| mudar os tetos do modelo de frases | `ModeloDeFrasesPessoais` (companion) |
 | desligar só a correção pelo contexto | Configurações → Autocorreção → *Correção pelo contexto* |
 | ensinar/desensinar uma forma ambígua (`esta` vale como palavra?) | `tools/context-families.txt` (`KEEP`/`DROP`) + regerar o asset |
 | mudar o rigor da regra de contexto | `CorretorDeAmbiguidade` (razões, `fatorInformativo`, `evidenciaMinima`) |
 | medir o que a regra reescreveria | `TesteDeContextoComAssetsReais` (roda sobre o asset publicado) |
+| **saber se o corretor ainda funciona** | `TesteDeSaudeDoCorretor` (§12) |
 
 ---
 
@@ -316,7 +387,9 @@ Números medidos nesta máquina e no emulador estão em [`PERFORMANCE.md`](PERFO
 * O léxico é de 46 mil palavras por idioma: nomes próprios incomuns, gírias e vocabulário
   técnico não estão lá — nesses casos o teclado sugere, mas não corrige.
 * Não há modelo de linguagem neural: a previsão de próxima palavra vem de bigramas contados em
-  corpus público. É boa para frases comuns, limitada fora delas.
+  corpus público, mais os pares que o usuário escreveu. É boa para frases comuns e para as frases
+  **dele**, e limitada fora delas (não há trigrama: `bom` é previsto depois de `oi`, não depois de
+  `oi muito`).
 * **A regra de contexto olha só a palavra anterior**, nunca a seguinte: no momento em que a
   palavra é confirmada, a próxima ainda não existe. É por isso que `ele e` oferece `é` mas não
   troca sozinho — 1 em cada 9 `ele e` do corpus é a conjunção ("ele e ela"), e sugerir custa um
@@ -328,3 +401,33 @@ Números medidos nesta máquina e no emulador estão em [`PERFORMANCE.md`](PERFO
   sem ele.
 * A política foi calibrada para pt-BR + inglês. Um terceiro idioma exigiria assets e ajuste de
   portão — a arquitetura suporta, o produto hoje não traz os dados.
+
+---
+
+## 12. Como saber que o corretor ainda funciona (obrigatório)
+
+O corretor é a parte do teclado que quebra em silêncio: nada falha, ele apenas deixa de sugerir — e
+isso é indistinguível de "não tem corretor". Por isso existe um teste que não descreve regra nenhuma
+e só responde à pergunta do dono: **o corretor está funcionando?**
+
+```bash
+./gradlew.bat testDebugUnitTest --tests "*TesteDeSaudeDoCorretor*"   # Windows
+./gradlew testDebugUnitTest --tests "*TesteDeSaudeDoCorretor*"       # Linux/macOS
+```
+
+`app/src/test/java/com/expansor/keyboard/suggest/TesteDeSaudeDoCorretor.kt` roda contra os assets
+que vão dentro do APK (não contra fixtures) e cobra:
+
+| Promessa | Teste |
+|---|---|
+| nenhuma palavra do léxico é autocorrigida (0 de 4000, nos dois idiomas) | `nenhuma palavra do lexico e autocorrigida` |
+| digitar uma palavra real nunca deixa a faixa vazia (a partir da 3ª letra) | `digitar uma palavra do lexico sempre mostra alguma chip` |
+| erro de uma letra é corrigido ou oferecido em ≥ 90 % dos casos | `um erro de uma letra numa palavra comum e corrigido ou oferecido` |
+| a previsão acerta o seguidor mais provável de cada palavra do corpus | `a previsao acerta o seguidor mais provavel de cada palavra do corpus` |
+
+O complemento do lado da digitação fica em `TesteDoMotorDeDigitacao`: a palavra em composição tem de
+**continuar chegando à faixa** depois de um informe de seleção atrasado do editor (BUG-008) — o outro
+jeito de o corretor "desligar sozinho".
+
+A regra vale para toda tarefa que toque `core/suggest`, `core/lang`, `MotorDeDigitacao` ou
+`SessaoDeEntradaAndroid`: está em `AGENTS.md` §7 e §11.

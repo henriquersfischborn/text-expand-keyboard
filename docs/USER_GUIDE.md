@@ -46,6 +46,13 @@ Um teclado Android completo (português + inglês, com corretor e sugestões) em
 
 ### Corretor e sugestões
 - A faixa logo **abaixo** da fileira de ícones mostra até 3 sugestões. Toque para aceitar.
+- **A faixa nunca fica vazia enquanto você digita uma palavra de verdade.** Ela completa o que você
+  começou (`descul` → `desculpa`, `ningu` → `ninguém`) e continua a frase que você já escreveu
+  (`oi b` → `bom`), além de oferecer correções.
+- **Frases que você usa**: o teclado aprende as sequências de duas palavras que você escreve e passa
+  a sugerir a próxima (`oi` → `bom`, `bom` → `dia`). Fica só no seu aparelho, sem a frase e sem o
+  aplicativo onde foi digitada; veja, desligue (*Frases que eu uso*) ou apague tudo em
+  **Configurações → Dicionário pessoal → Frases aprendidas**.
 - A **autocorreção** entra quando você termina a palavra (espaço, pontuação ou enter). Ela nunca
   corrige uma palavra que o dicionário conhece, nomes próprios, CAIXA ALTA, e-mails, sites ou
   comandos.
@@ -170,7 +177,7 @@ enviar nada a ninguém.
 | Feedback | vibração (com 4 intensidades), som das teclas |
 | Comportamento | ponto por toque duplo no espaço, mover cursor pelo espaço, maiúscula automática, espaçamento inteligente |
 | Idioma | português/inglês, sugestões bilíngues |
-| Sugestões e correção | ligar/desligar sugestões, previsão da próxima palavra, autocorreção e nível, corretor do sistema (opcional) |
+| Sugestões e correção | ligar/desligar sugestões, previsão da próxima palavra, autocorreção e nível, correção pelo contexto, aprender palavras, frases que eu uso, corretor do sistema (opcional) |
 | Comandos | prefixo (padrão `/`), modo de ativação, sugestões de comando, botão de comandos |
 | Emojis e clipboard | ligar/desligar, limite de recentes |
 | Dados | exportar/importar backup, dicionário pessoal |

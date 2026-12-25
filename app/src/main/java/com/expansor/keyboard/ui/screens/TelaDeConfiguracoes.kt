@@ -308,6 +308,14 @@ fun TelaDeConfiguracoes(
                         }
                     )
                     LinhaDeAlternador(
+                        titulo = stringResource(R.string.app_settings_personal_phrases),
+                        subtitulo = stringResource(R.string.app_settings_personal_phrases_desc),
+                        marcado = configuracoes.aprenderFrasesPessoais,
+                        aoMudarMarcado = { valor ->
+                            modeloDeVisao.atualizar { it.copy(aprenderFrasesPessoais = valor) }
+                        }
+                    )
+                    LinhaDeAlternador(
                         titulo = stringResource(R.string.app_settings_system_spellcheck),
                         subtitulo = stringResource(R.string.app_settings_system_spellcheck_desc),
                         marcado = configuracoes.corretorDoSistema,

@@ -32,6 +32,16 @@ interface Lexico {
     fun sugerir(palavra: String, idioma: Idioma, limite: Int): List<String>
 
     /**
+     * Palavras que **começam** com [prefixo], as mais frequentes primeiro.
+     *
+     * É a pergunta da tecla em andamento: enquanto o usuário escreve `descul`, o que ele quer ver é
+     * `desculpa`, e não uma correção ortográfica — as letras que faltam seriam tratadas como erros
+     * pela distância de edição. Devolve lista vazia quando nada começa assim (ou quando a
+     * implementação não sabe completar).
+     */
+    fun completar(prefixo: String, idioma: Idioma, limite: Int): List<String> = emptyList()
+
+    /**
      * Palavras que comumente seguem [palavraAnterior] (modelo de bigramas). Vazio quando nenhum
      * modelo está carregado.
      */

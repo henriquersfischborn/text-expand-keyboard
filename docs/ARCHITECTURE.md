@@ -268,7 +268,8 @@ com timeout e descarte de respostas obsoletas. Se o aparelho não tiver corretor
 |---|---|---|---|
 | Configurações | DataStore Preferences | chave/valor tipado | transacional (DataStore) |
 | Comandos | `filesDir/commands.json` | JSON (`ArquivoDeComandos`, `version`) | escrita em `.tmp` + `fsync` + rename |
-| Dicionário pessoal | `filesDir/personal_dictionary.json` | array JSON | idem |
+$1
+| Frases pessoais | `filesDir/frases_pessoais.tsv` | linhas `anterior<TAB>seguinte<TAB>contagem` | idem (gravação atrasada, no máximo uma vez a cada 4 s) |
 | Backup | escolhido pelo usuário (SAF) | JSON versionado | idem |
 | Histórico de digitação | **não existe** | — | — |
 | Clipboard | memória do processo | lista limitada a 20 | — |
@@ -305,7 +306,9 @@ antes de devolvê-la.
 - Campos seguros (`PerfilDoEditor.ehSeguro`) desligam sugestões, autocorreção, expansão e
   aprendizado no motor — não é uma checagem de UI, é o `PerfilDoCampo` que os motores consultam.
 - `IME_FLAG_NO_PERSONALIZED_LEARNING` marca `PerfilDoCampo.semAprendizadoPersonalizado`.
-- Nenhum texto digitado é persistido; o dicionário pessoal só cresce por ação explícita.
+- Nenhuma frase digitada é persistida. Crescem dois dados, os dois no aparelho: o dicionário
+  pessoal (ação explícita do usuário) e o modelo de frases pessoais — pares de palavras vizinhas com
+  a contagem de cada par, nunca a frase, nunca o campo de origem (ver `AUTOCORRECTION.md` §6.1).
 - Nenhum `Log` recebe conteúdo de campo de texto.
 
 ## 10. Decisões e alternativas descartadas

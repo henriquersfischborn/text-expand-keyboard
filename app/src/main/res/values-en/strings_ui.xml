@@ -170,6 +170,8 @@
     <string name="app_settings_contextual_autocorrect_desc">Uses the previous word to fix accents and plurals: \"ele e\" becomes \"ele é\", \"ele esta\" becomes \"ele está\".</string>
     <string name="app_settings_user_learning">Learn new words</string>
     <string name="app_settings_user_learning_desc">Remembers words you use often.</string>
+    <string name="app_settings_personal_phrases">Phrases I use</string>
+    <string name="app_settings_personal_phrases_desc">Learns the word sequences you write (after "oi" it suggests "bom") and keeps them on this device only.</string>
     <string name="app_settings_system_spellcheck">System spell checker</string>
     <string name="app_settings_system_spellcheck_desc">Uses the Android spell checker.</string>
     <string name="app_settings_command_prefix">Command prefix</string>
@@ -203,6 +205,11 @@
     <string name="app_dictionary_invalid">Use 2 to 40 characters, no spaces, at least one letter.</string>
     <string name="app_dictionary_removed">Word removed</string>
     <string name="app_dictionary_privacy">These words never leave the device and are not synced.</string>
+    <string name="app_dictionary_phrases_title">Learned phrases</string>
+    <string name="app_dictionary_phrases_desc">Word pairs the keyboard learned to predict the next word. They stay on this device only.</string>
+    <string name="app_dictionary_phrases_count">%1$d learned pairs</string>
+    <string name="app_dictionary_phrases_forget">Forget</string>
+    <string name="app_dictionary_phrases_forgotten">Learned phrases were erased.</string>
 
     <!-- ===== backup ===== -->
     <string name="app_backup_title">Backup</string>

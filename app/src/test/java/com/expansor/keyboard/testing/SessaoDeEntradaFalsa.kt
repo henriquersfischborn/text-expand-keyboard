@@ -37,6 +37,13 @@ class SessaoDeEntradaFalsa(textoInicial: String = "", posicaoDoCursor: Int = tex
      * devolvem `false`: a exclusão aconteceu, a resposta é que não é confiável.
      */
     var apagarPontosDeCodigoSemConfirmar: Boolean = false
+
+    /**
+     * Imita o editor que **recusa** as duas vias de apagamento por conexão
+     * (`deleteSurroundingText` e `deleteSurroundingTextInCodePoints`) sem apagar nada. O motor tem
+     * de cair no evento de tecla; antes, o toque no `⌫` simplesmente não fazia nada.
+     */
+    var recusaApagarAoRedor: Boolean = false
     var acaoDoEditorExecutada: Int? = null
     val eventosDeTeclaEnviados = mutableListOf<Int>()
     var profundidadeDoLote: Int = 0
@@ -129,6 +136,17 @@ class SessaoDeEntradaFalsa(textoInicial: String = "", posicaoDoCursor: Int = tex
         return true
     }
 
+    /**
+     * O mesmo contrato da implementação real: a região de composição que o editor reconhece tem o
+     * comprimento esperado e termina no cursor.
+     */
+    override fun regiaoDeComposicaoAtiva(comprimentoEsperado: Int): Boolean {
+        if (comprimentoEsperado <= 0) return false
+        if (inicioDaComposicao < 0 || fimDaComposicao < inicioDaComposicao) return false
+        if (fimDaComposicao != cursor || cursor != fimDaSelecao) return false
+        return fimDaComposicao - inicioDaComposicao == comprimentoEsperado
+    }
+
     override fun apagarTextoAoRedor(antes: Int, depois: Int): Boolean =
         apagarAoRedorDoCursor(antes, depois, porPontoDeCodigo = false)
 
@@ -142,6 +160,9 @@ class SessaoDeEntradaFalsa(textoInicial: String = "", posicaoDoCursor: Int = tex
      */
     private fun apagarAoRedorDoCursor(antes: Int, depois: Int, porPontoDeCodigo: Boolean): Boolean {
         if (!viva || (porPontoDeCodigo && !pontosDeCodigoSuportados)) return false
+        // Editor que recusa as DUAS vias por conexão e não apaga nada: é o que sobra em WebViews e em
+        // alguns campos Compose, e é o caso que o motor precisa cobrir com o evento de tecla.
+        if (recusaApagarAoRedor) return false
         if (antes <= 0 && depois <= 0) return false
         val de = recuarPeloBuffer(inicioSelecionada, antes, porPontoDeCodigo)
         val ate = avancarPeloBuffer(fimSelecionado, depois, porPontoDeCodigo)
@@ -198,6 +219,13 @@ class SessaoDeEntradaFalsa(textoInicial: String = "", posicaoDoCursor: Int = tex
         when (codigoDaTecla) {
             android.view.KeyEvent.KEYCODE_DPAD_LEFT -> if (cursor > 0) moverCursorPara(cursor - 1)
             android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> if (cursor < buffer.length) moverCursorPara(cursor + 1)
+            // O editor que ignora `deleteSurroundingText*` entende a tecla física: é exatamente esse
+            // o motivo de o motor recorrer a ela.
+            android.view.KeyEvent.KEYCODE_DEL -> if (inicioSelecionada > 0 && inicioSelecionada == fimSelecionado) {
+                buffer.deleteCharAt(inicioSelecionada - 1)
+                cursor -= 1
+                fimDaSelecao = cursor
+            }
         }
         inicioDaComposicao = -1
         fimDaComposicao = -1

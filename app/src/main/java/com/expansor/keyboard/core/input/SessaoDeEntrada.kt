@@ -55,6 +55,17 @@ interface SessaoDeEntrada {
 
     fun encerrarComposicao(): Boolean
 
+    /**
+     * Verdadeiro quando o editor ainda trata os [comprimentoEsperado] caracteres antes do cursor
+     * como a região de composição que o teclado abriu.
+     *
+     * É a pergunta que distingue "a palavra em composição continua sendo nossa" de "o editor já a
+     * confirmou por conta própria". Sem ela, [definirTextoEmComposicao] sobre uma região que o
+     * editor não reconhece mais **insere** o buffer inteiro no cursor em vez de substituí-lo, e a
+     * palavra vira `casacasa` no campo.
+     */
+    fun regiaoDeComposicaoAtiva(comprimentoEsperado: Int): Boolean
+
     /** Apaga [antes] unidades UTF-16 antes do cursor. */
     fun apagarTextoAoRedor(antes: Int, depois: Int): Boolean
 

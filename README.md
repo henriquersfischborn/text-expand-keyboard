@@ -7,8 +7,9 @@ opcional e um app administrativo para criar, editar, favoritar e testar comandos
 * **Sem serviço de acessibilidade.** É um `InputMethodService` de verdade — o mesmo tipo de app
   que o Gboard. Não pede acessibilidade, não lê a tela, não usa automação.
 * **Offline e privado.** Sem conta, sem backend, sem nuvem, sem chave de API. O app **não declara
-  a permissão `INTERNET`**. Não existe histórico de digitação; o único dado persistente é a lista
-  de comandos, as configurações e o dicionário pessoal.
+  a permissão `INTERNET`**. Não existe histórico de digitação; o que persiste é a lista
+  de comandos, as configurações, o dicionário pessoal e os pares de palavras que ensinam a prever a
+  próxima frase do dono (sem a frase, sem data, sem o app de origem).
 * **pt-BR + inglês.** Layout, dicionário de 46 mil palavras por idioma, bigramas de próxima
   palavra, sugestões bilíngues com portão de idioma.
 * **Feito para o Android 15 / Moto G47**, `minSdk 26` (Android 8), `compileSdk 35`.
@@ -43,6 +44,10 @@ real está em [`docs/INSTALLATION.md`](docs/INSTALLATION.md) e os resultados em
 - Motor local (trie + bigramas) com política conservadora: palavra conhecida nunca é corrigida.
 - Níveis desligada/moderada/agressiva, previsão de próxima palavra, dicionário pessoal,
   aprendizado por recusa de correção.
+- **Completude do prefixo** (`descul` → `desculpa`) e **frases pessoais** (`oi b` → `bom`): o teclado
+  aprende as sequências que o dono escreve, no aparelho, e continua a frase que ele começou.
+- `TesteDeSaudeDoCorretor` roda sobre os assets reais e cobra que o corretor sempre sugira: é a
+  verificação obrigatória de toda tarefa que toca sugestão, dicionário ou digitação.
 - Corretor ortográfico do sistema como **suplemento opcional** (assíncrono, com timeout).
 
 **App administrativo** (Compose/Material 3)
@@ -112,7 +117,7 @@ docs/                     ← documentação e relatórios de pesquisa
 ## Testes
 
 ```bash
-./gradlew testDebugUnitTest        # 270 testes de JVM
+./gradlew testDebugUnitTest        # 357 testes de JVM
 ./gradlew assembleDebugAndroidTest # compila os testes de dispositivo
 adb shell am instrument -w -e class com.expansor.keyboard.e2e.TesteDePontaAPontaDoTeclado \
   com.expansor.keyboard.debug.test/androidx.test.runner.AndroidJUnitRunner

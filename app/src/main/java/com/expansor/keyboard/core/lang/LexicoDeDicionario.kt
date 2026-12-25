@@ -82,6 +82,25 @@ class LexicoDeDicionario internal constructor(
         return resultado
     }
 
+    override fun completar(prefixo: String, idioma: Idioma, limite: Int): List<String> {
+        if (idioma != this.idioma || limite <= 0) return emptyList()
+        val consulta = chaveDeBusca(prefixo.trim())
+        if (consulta.isEmpty() || consulta.length > ArvoreDePalavras.COMPRIMENTO_MAXIMO_DE_CONSULTA) return emptyList()
+
+        val teto = if (limite > MAXIMO_DE_RESULTADOS) MAXIMO_DE_RESULTADOS else limite
+        val indices = IntArray(teto)
+        val encontradas = arvore.completar(consulta, teto, ArvoreDePalavras.MAXIMO_DE_NOS_DE_COMPLETACAO, indices)
+        if (encontradas == 0) return emptyList()
+
+        val capitalizar = prefixo.isNotEmpty() && prefixo[0].isUpperCase()
+        val resultado = ArrayList<String>(encontradas)
+        for (i in 0 until encontradas) {
+            val candidata = arvore.palavraEm(indices[i])
+            resultado.add(if (capitalizar) capitalizarPrimeira(candidata) else candidata)
+        }
+        return resultado
+    }
+
     override fun preverProxima(palavraAnterior: String, idioma: Idioma, limite: Int): List<String> {
         if (idioma != this.idioma || limite <= 0 || bigramas.estaVazio()) return emptyList()
         val anterior = palavraAnterior.trim()
@@ -159,6 +178,9 @@ class LexicoComposto internal constructor(
 
     fun idiomasCarregados(): Set<Idioma> = dicionarios.keys
 
+    /** Verdadeiro quando algum idioma já está carregado. Leitura sem alocar um `Set`. */
+    internal fun temAlgumIdioma(): Boolean = dicionarios.isNotEmpty()
+
     override fun estaCarregado(idioma: Idioma): Boolean = dicionarios.containsKey(idioma)
 
     override fun contem(palavra: String, idioma: Idioma): Boolean {
@@ -179,6 +201,9 @@ class LexicoComposto internal constructor(
         if (dicionarioPessoal?.contem(palavra) == true) return emptyList()
         return dicionarios[idioma]?.sugerir(palavra, idioma, limite) ?: emptyList()
     }
+
+    override fun completar(prefixo: String, idioma: Idioma, limite: Int): List<String> =
+        dicionarios[idioma]?.completar(prefixo, idioma, limite) ?: emptyList()
 
     override fun preverProxima(palavraAnterior: String, idioma: Idioma, limite: Int): List<String> {
         return dicionarios[idioma]?.preverProxima(palavraAnterior, idioma, limite) ?: emptyList()

@@ -37,12 +37,16 @@ apps sem root:
 |---|---|---|
 | Comandos | `files/commands.json` | apenas o que você cadastrou |
 | Dicionário pessoal | `files/personal_dictionary.json` | palavras que você adicionou **ou** que você ensinou recusando uma correção |
+| Frases pessoais | `files/frases_pessoais.tsv` | pares de palavras vizinhas que você confirmou (`oi` → `bom`) e a contagem de cada par — nunca a frase |
 | Configurações | DataStore (`datastore/settings.preferences_pb`) | preferências de teclado |
 | Emojis recentes | `files/emoji_recents.json` (opcional, só glifos) | até 40 emojis |
-| Backup | onde você escolher, via seletor de arquivos | comandos + configurações + dicionário |
+| Backup | onde você escolher, via seletor de arquivos | comandos + configurações + dicionário (as frases aprendidas **não** saem do aparelho, nem no backup) |
 
-Não existe: histórico de digitação, log de teclas, cache de frases, lista de apps usados, base de
-contatos, gravação de áudio.
+Não existe: histórico de digitação, log de teclas, frases inteiras em cache, lista de apps usados,
+base de contatos, gravação de áudio. Do que você escreve, só sobrevive o **par de palavras** que o
+teclado usou para aprender a prever a próxima (`oi` → `bom`): sem a frase, sem data, sem o campo de
+origem, com teto de 4000 pares, apagável em Configurações → Dicionário pessoal e desligável em
+Configurações → *Frases que eu uso*.
 
 ## 4. Campos sensíveis
 
@@ -73,15 +77,23 @@ O app ainda respeita `IME_FLAG_NO_PERSONALIZED_LEARNING` e
 `TYPE_TEXT_FLAG_NO_SUGGESTIONS`: ambos marcam o campo como "não alimente mecanismos de
 aprendizado" e o teclado obedece — inclusive sem consultar o corretor do sistema.
 
-### O único aprendizado do teclado
+### O que o teclado aprende
 
 Quando você **recusa** uma correção (toca no chip com a palavra que você digitou), o Expansor
 guarda essa palavra no dicionário pessoal, porque esse é o sinal mais claro de que a palavra é
-sua. Esse é todo o aprendizado: uma palavra, sem contexto, sem a frase, sem o app onde foi
-digitada. Nunca acontece em campo de senha, campo numérico, campo com
+sua. É um dos dois aprendizados do teclado: uma palavra, sem contexto, sem a frase, sem o app onde
+foi digitada (o outro são as frases, logo abaixo). Nunca acontece em campo de senha, campo numérico, campo com
 `IME_FLAG_NO_PERSONALIZED_LEARNING`, nem com "Aprender palavras novas" desligado
 (`Configuracoes.aprendizadoDePalavras`). O arquivo é o `personal_dictionary.json`, que você pode ver,
 editar e apagar em Configurações → Dicionário pessoal.
+
+O segundo, e último, aprendizado é o **modelo de frases**: cada vez que você confirma uma palavra,
+o teclado anota o par que ela formou com a anterior (`oi` → `bom`) para sugerir a próxima palavra de
+uma frase que você já começou. Fica em `frases_pessoais.tsv`, com teto de 4000 pares, sem a frase,
+sem data e sem o campo de origem; não roda em campo de senha, numérico, com
+`IME_FLAG_NO_PERSONALIZED_LEARNING`, nem com *Frases que eu uso* desligado
+(`Configuracoes.aprenderFrasesPessoais`). Configurações → Dicionário pessoal mostra quantos pares
+existem e apaga todos de uma vez.
 
 Campos numéricos e de URL também não recebem sugestões nem expansões, porque ali não fazem sentido.
 

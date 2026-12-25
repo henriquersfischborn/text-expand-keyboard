@@ -1,5 +1,6 @@
 package com.expansor.keyboard.suggest
 
+import com.expansor.keyboard.core.lang.ModeloDeFrasesPessoais
 import com.expansor.keyboard.core.model.Configuracoes
 import com.expansor.keyboard.core.model.Idioma
 import com.expansor.keyboard.core.suggest.PedidoDeSugestao
@@ -9,6 +10,7 @@ import com.expansor.keyboard.core.suggest.Sugestao
 import com.expansor.keyboard.core.suggest.TipoDeSugestao
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -277,6 +279,129 @@ class TesteDoProvedorDeSugestoesDoMotor {
         val comIngles = Configuracoes(sugestoesBilingues = true)
         val sempreIngles = provedor(portao = PortaoDeIdioma { _, idioma -> idioma == Idioma.EN })
         assertEquals("what", sempreIngles.sugerir(pedido("wha", configuracoes = comIngles)).first().texto)
+    }
+
+    // ------------------------------------------------------------ completude
+
+    /**
+     * O caso mais frequente de todos enquanto se digita: a palavra ainda está pela metade. As letras
+     * que faltam não são erros, então a busca por distância não as enxerga — a faixa ficava vazia no
+     * meio de `desculpa`, `ninguém`, `realmente`.
+     */
+    @Test
+    fun `o comeco de uma palavra e completado com a palavra inteira`() {
+        val chips = provedor().textos(pedido("cas"))
+        assertTrue("a faixa não completou `cas`: $chips", chips.contains("casa"))
+
+        val comeco = provedor().textos(pedido("obri"))
+        assertEquals("obrigado", comeco.first())
+    }
+
+    @Test
+    fun `a completude espelha a caixa digitada`() {
+        val chips = provedor().textos(pedido("Cas"))
+        assertTrue("a faixa não espelhou a caixa: $chips", chips.contains("Casa"))
+    }
+
+    @Test
+    fun `uma palavra conhecida nao recebe completude de outra`() {
+        // `casa` é palavra: a faixa mostra ela mesma, e não `casas`/`casal` como se fossem melhores.
+        val chips = provedor().sugerir(pedido("casa"))
+        assertEquals(listOf("casa"), chips.map(Sugestao::texto))
+    }
+
+    // ------------------------------------------------------------ frases pessoais
+
+    private fun provedorComFrases(modelo: ModeloDeFrasesPessoais) = ProvedorDeSugestoesDoMotor(
+        lexico = { lexico },
+        palavrasPessoais = { emptySet() },
+        frasesPessoais = { modelo }
+    )
+
+    /**
+     * O pedido do dono, no exemplo que ele deu: depois de `oi`, o teclado tem de sugerir `bom`
+     * porque é assim que *ele* escreve — mesmo quando o corpus da língua prefere outra palavra.
+     */
+    @Test
+    fun `a frase que o usuario escreve vence o corpus na previsao`() {
+        val modelo = ModeloDeFrasesPessoais()
+        repeat(3) { modelo.registrar("oi", "bom") }
+
+        val chips = provedorComFrases(modelo).textos(pedido("", antes = "oi "))
+
+        // O corpus do fixture prefere `tudo`; o que o usuário escreve vem antes.
+        assertEquals(listOf("bom", "tudo"), chips)
+    }
+
+    @Test
+    fun `sem frases aprendidas a previsao e a do corpus`() {
+        assertEquals(listOf("tudo"), provedorComFrases(ModeloDeFrasesPessoais()).textos(pedido("", antes = "oi ")))
+    }
+
+    /**
+     * As primeiras letras bastam para reconhecer a frase: `oi b` -> `bom`. É a continuação de frase
+     * que o Gboard faz e que o dicionário sozinho nunca faria (`bom` não está no léxico do fixture,
+     * então nenhuma correção ortográfica poderia produzi-lo).
+     */
+    @Test
+    fun `as primeiras letras completam a proxima palavra da frase aprendida`() {
+        val modelo = ModeloDeFrasesPessoais()
+        repeat(2) { modelo.registrar("oi", "bom") }
+
+        val chips = provedorComFrases(modelo).sugerir(pedido("bo", antes = "oi bo"))
+
+        val bom = chips.firstOrNull { it.texto == "bom" }
+        assertNotNull("a faixa não completou a frase aprendida: ${chips.map(Sugestao::texto)}", bom)
+        assertEquals(TipoDeSugestao.PALAVRA_ATUAL, bom?.tipo)
+    }
+
+    @Test
+    fun `sem o modelo de frases a faixa nao completa a frase`() {
+        val chips = provedorComFrases(ModeloDeFrasesPessoais()).textos(pedido("bo", antes = "oi bo"))
+        assertFalse(chips.any { it == "bom" })
+    }
+
+    @Test
+    fun `a continuacao de frase respeita o interruptor da previsao`() {
+        val modelo = ModeloDeFrasesPessoais()
+        repeat(2) { modelo.registrar("oi", "bom") }
+        val desligada = Configuracoes(previsaoDeProximaPalavra = false, sugestoesBilingues = false)
+
+        val chips = provedorComFrases(modelo).textos(pedido("bo", antes = "oi bo", configuracoes = desligada))
+
+        assertFalse(chips.any { it == "bom" })
+    }
+
+    /**
+     * A continuação depende da palavra anterior, então ela precisa estar na chave do cache. Sem
+     * isso, digitar `bo` depois de `oi` e digitar `bo` depois de `casa` devolvia a mesma resposta —
+     * e a frase de um contexto aparecia no outro.
+     */
+    @Test
+    fun `a mesma palavra em outro contexto nao reaproveita a frase anterior`() {
+        val modelo = ModeloDeFrasesPessoais()
+        modelo.registrar("oi", "bom")
+        val alvo = provedorComFrases(modelo)
+
+        val depoisDeOi = alvo.textos(pedido("bo", antes = "oi bo"))
+        val depoisDeCasa = alvo.textos(pedido("bo", antes = "casa bo"))
+
+        assertTrue("a frase aprendida devia aparecer no contexto dela: $depoisDeOi", depoisDeOi.contains("bom"))
+        assertFalse("a frase de outro contexto não pode reaparecer: $depoisDeCasa", depoisDeCasa.contains("bom"))
+    }
+
+    /** Aprender uma palavra nova muda a resposta da mesma consulta; o cache tem de saber disso. */
+    @Test
+    fun `aprender uma frase nova invalida o cache`() {
+        val modelo = ModeloDeFrasesPessoais()
+        val alvo = provedorComFrases(modelo)
+        val antes = alvo.textos(pedido("", antes = "oi "))
+
+        modelo.registrar("oi", "bom")
+        val depois = alvo.textos(pedido("", antes = "oi "))
+
+        assertFalse(antes.contains("bom"))
+        assertTrue(depois.contains("bom"))
     }
 
     // ------------------------------------------------------------ cache

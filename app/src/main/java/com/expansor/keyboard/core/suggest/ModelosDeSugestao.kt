@@ -93,4 +93,14 @@ interface MotorDeAutocorrecao {
 /** Produz as chips exibidas acima do teclado. */
 interface ProvedorDeSugestoes {
     fun sugerir(pedido: PedidoDeSugestao): List<Sugestao>
+
+    /**
+     * Descarta o que estiver em cache porque o mundo mudou: o léxico terminou de carregar ou o
+     * dicionário pessoal ganhou (ou perdeu) palavras.
+     *
+     * Sem isso, uma resposta calculada antes — inclusive uma resposta vazia, com o léxico ainda
+     * carregando — continuava valendo para a mesma palavra, e o corretor parecia "desligado às
+     * vezes".
+     */
+    fun invalidar() {}
 }

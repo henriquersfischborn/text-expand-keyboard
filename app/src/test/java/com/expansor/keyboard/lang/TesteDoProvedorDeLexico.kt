@@ -142,6 +142,51 @@ class TesteDoProvedorDeLexico {
         assertEquals(Idioma.EN, provedor.lexico()?.let { if (it.contem("house", Idioma.EN)) Idioma.EN else null })
     }
 
+    /**
+     * O corretor inteiro ficava desligado enquanto o **segundo** idioma carregava.
+     *
+     * `lexico()` devolvia o composto só se o *último* idioma pedido estivesse pronto, e o IME pede o
+     * principal e depois o outro (`onStartInput`). Com sugestões bilíngues ligadas — o padrão — o
+     * português esperava o inglês; e se o asset do inglês faltasse, o português ficava sem corretor
+     * para sempre, sem nenhum sinal no teclado.
+     */
+    @Test
+    fun `pedir o segundo idioma nao desliga o lexico do primeiro`() = runTest {
+        val origem = OrigemEmMemoria(
+            mapOf("pt_br.txt" to "casa\t10\n", "en.txt" to "house\t10\n")
+        )
+        val provedor = ProvedorDeLexico(origem, this, null, StandardTestDispatcher(testScheduler))
+
+        provedor.garantirCarregado(Idioma.PT_BR)
+        advanceUntilIdle()
+        assertNotNull(provedor.lexico())
+
+        // O campo começa a digitar e o IME pede o outro idioma; a leitura nem começou.
+        provedor.garantirCarregado(Idioma.EN)
+
+        val lexico = provedor.lexico()
+        assertNotNull("o inglês ainda está carregando e o português já estava pronto", lexico)
+        assertTrue(lexico!!.contem("casa", Idioma.PT_BR))
+        assertFalse("o inglês não pode estar pronto", lexico.estaCarregado(Idioma.EN))
+    }
+
+    @Test
+    fun `um asset do segundo idioma ausente nao derruba o corretor do primeiro`() = runTest {
+        // Só o português está no APK (o caso de um asset perdido na montagem).
+        val origem = OrigemEmMemoria(mapOf("pt_br.txt" to "casa\t10\n"))
+        val provedor = ProvedorDeLexico(origem, this, null, StandardTestDispatcher(testScheduler))
+
+        provedor.garantirCarregado(Idioma.PT_BR)
+        advanceUntilIdle()
+        provedor.garantirCarregado(Idioma.EN)
+        advanceUntilIdle()
+
+        val lexico = provedor.lexico()
+        assertNotNull("o português carregou; o inglês faltar não pode apagar isso", lexico)
+        assertTrue(lexico!!.contem("casa", Idioma.PT_BR))
+        assertFalse(lexico.estaCarregado(Idioma.EN))
+    }
+
     @Test
     fun `reiniciar volta ao estado Ocioso`() = runTest {
         val origem = OrigemEmMemoria(mapOf("pt_br.txt" to palavras))

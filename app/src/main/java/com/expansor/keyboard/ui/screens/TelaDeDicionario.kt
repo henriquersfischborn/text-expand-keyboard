@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -52,6 +53,7 @@ fun TelaDeDicionario(
     modeloDeVisao: ModeloDeVisaoDeDicionario = viewModel()
 ) {
     val palavras by modeloDeVisao.palavras.collectAsStateWithLifecycle()
+    val paresAprendidos by modeloDeVisao.paresAprendidos.collectAsStateWithLifecycle()
     var consulta by rememberSaveable { mutableStateOf("") }
     var entrada by rememberSaveable { mutableStateOf("") }
     val barraDeAvisos = remember { SnackbarHostState() }
@@ -60,6 +62,7 @@ fun TelaDeDicionario(
     val mensagemDeInclusao = stringResource(R.string.app_dictionary_added)
     val mensagemInvalida = stringResource(R.string.app_dictionary_invalid)
     val mensagemDeRemocao = stringResource(R.string.app_dictionary_removed)
+    val mensagemFrasesEsquecidas = stringResource(R.string.app_dictionary_phrases_forgotten)
 
     val visiveis = remember(palavras, consulta) {
         palavras.filter { BuscaDeTexto.corresponde(it, consulta) }.sorted()
@@ -189,6 +192,49 @@ fun TelaDeDicionario(
                     texto = stringResource(R.string.app_dictionary_privacy),
                     modifier = Modifier.padding(top = 8.dp)
                 )
+            }
+            // O que o teclado aprendeu sozinho também é dado do usuário: ele precisa poder ver que
+            // existe e apagar de uma vez. Aparece só quando há algo aprendido — um cartão vazio
+            // viraria ruído em toda visita.
+            if (paresAprendidos > 0) {
+                item {
+                    CartaoDeFrasesAprendidas(
+                        pares = paresAprendidos,
+                        aoEsquecer = {
+                            modeloDeVisao.esquecerFrasesAprendidas()
+                            escopo.launch { barraDeAvisos.showSnackbar(mensagemFrasesEsquecidas) }
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** O que o teclado aprendeu sobre as frases do usuário, com a ação de esquecer. */
+@Composable
+private fun CartaoDeFrasesAprendidas(pares: Int, aoEsquecer: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(R.string.app_dictionary_phrases_title),
+                style = MaterialTheme.typography.titleSmall
+            )
+            Spacer(Modifier.size(4.dp))
+            Text(
+                text = stringResource(R.string.app_dictionary_phrases_count, pares),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.size(4.dp))
+            Text(
+                text = stringResource(R.string.app_dictionary_phrases_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.size(8.dp))
+            TextButton(onClick = aoEsquecer, enabled = pares > 0) {
+                Text(stringResource(R.string.app_dictionary_phrases_forget))
             }
         }
     }

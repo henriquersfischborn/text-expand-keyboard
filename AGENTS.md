@@ -62,7 +62,7 @@ acontecer:
    | `core/lang`, `core/suggest`, `core/store`, `core/backup`, `core/clipboard`, `core/emoji` | `Context`, assets, arquivos, serviços de plataforma (`TextServicesManager`) — são os adaptadores de borda | `View`, `Activity`, `androidx.compose.**`, `InputMethodService` |
 
    O que nunca acontece em `core/`, em nenhum pacote: Compose, `Activity`, widget ou referência ao
-   teclado (`ime/`). É o que sustenta os 270 testes rodando na JVM em segundos — se um deles passar
+   teclado (`ime/`). É o que sustenta os 357 testes rodando na JVM em segundos — se um deles passar
    a exigir emulador, a regra foi quebrada.
 2. **`ui/` não importa `ime/`** (exceto constantes de cor de `TemaDoTeclado`).
 3. **`ime/` não usa Compose.** O teclado é `View` + `Canvas` por latência.
@@ -72,8 +72,13 @@ acontecer:
    de rede, a resposta é não; escale para o dono do projeto.
 6. **Dado sensível:** campo seguro (`PerfilDoCampo.seguro`), numérico, URL ou e-mail desliga
    sugestão, autocorreção, expansão e aprendizado. Essa checagem mora no perfil do campo, não na UI.
-7. **Nenhum texto digitado é persistido.** O único dado que cresce é o dicionário pessoal, e só por
-   ação explícita do usuário.
+7. **O único texto persistido é o que o usuário escreveu em palavras, nunca a frase.** Dois dados
+   crescem, e os dois ficam só no aparelho: o **dicionário pessoal** (por ação explícita do usuário)
+   e o **modelo de frases pessoais** — pares de palavras vizinhas que ele confirmou (`oi` → `bom`) e
+   a contagem de cada par, para prever a próxima palavra. O modelo de frases não guarda a frase, a
+   ordem além do par, a data, o campo de origem nem o que veio antes do par; é desligado por
+   configuração (`Configuracoes.aprenderFrasesPessoais`), nunca roda em campo seguro/incógnito, tem
+   teto fixo de pares e é apagável em Configurações → Dicionário pessoal. Ver `docs/PRIVACY.md`.
 8. **Nada de `Log` com conteúdo de campo de texto.**
 
 ---
@@ -154,7 +159,7 @@ O script falha com saída diferente de zero quando: teste quebra, **a contagem d
 Equivalente manual, se preferir:
 
 ```bash
-./gradlew testDebugUnitTest               # 270 testes JVM; precisa ser 0 falhas
+./gradlew testDebugUnitTest               # 357 testes JVM; precisa ser 0 falhas
 ./gradlew compileDebugAndroidTestKotlin   # testes instrumentados compilam (sem emulador)
 ./gradlew assembleDebug                   # APK debug
 ```
@@ -168,6 +173,35 @@ E, conforme o que mudou:
 | Dependência, versão de plugin, `build.gradle.kts` | `assembleRelease` (R8 pode quebrar só no release) |
 | Regra de digitação, autocorreção, expansão | testes JVM relevantes **e** `connectedDebugAndroidTest` |
 | Nada disso (só `core/` puro) | os três comandos acima bastam |
+
+### O corretor: prove que ele continua funcionando, sempre
+
+O corretor é a parte do produto que o dono mais sente e a que mais quebra em silêncio: ele não
+"não compila", nem "não desenha" — ele simplesmente para de sugerir, e isso é indistinguível de um
+teclado sem corretor. **Toda** tarefa que toque `core/suggest/**`, `core/lang/**`,
+`core/typing/MotorDeDigitacao.kt`, `ime/SessaoDeEntradaAndroid.kt` ou a faixa de sugestões termina com
+os testes de saúde verdes — não só os testes de unidade que descrevem a regra que você mudou:
+
+```bash
+./gradlew.bat testDebugUnitTest --tests "*TesteDeSaudeDoCorretor*"   # Windows
+./gradlew testDebugUnitTest --tests "*TesteDeSaudeDoCorretor*"       # Linux/macOS
+```
+
+`TesteDeSaudeDoCorretor` (`app/src/test/.../suggest/`) roda contra os **assets de verdade** e cobra
+as três promessas que, quando quebram, viram reclamação no aparelho:
+
+| Promessa | Teste |
+|---|---|
+| nenhuma palavra do léxico é trocada (0 de 4000, nos dois idiomas) | `nenhuma palavra do lexico e autocorrigida` |
+| digitar uma palavra real nunca deixa a faixa vazia (a partir da 3ª letra) | `digitar uma palavra do lexico sempre mostra alguma chip` |
+| um erro de uma letra é corrigido ou oferecido em ≥ 90 % dos casos | `um erro de uma letra numa palavra comum e corrigido ou oferecido` |
+| a previsão da próxima palavra acerta o seguidor mais provável | `a previsao acerta o seguidor mais provavel de cada palavra do corpus` |
+
+Além disso, `TesteDoMotorDeDigitacao` guarda que **a palavra em composição continua chegando à faixa**
+durante a digitação (BUG-008) — é o outro jeito de o corretor "desligar sozinho". Se algum desses
+testes falhar, o corretor está quebrado, mesmo que toda a suíte de regras passe.
+
+Número de testes não pode cair. Piso em `tools/verificar.ps1` (`-MinimoTestes`).
 
 ### Emulador
 
@@ -221,7 +255,7 @@ e `versionName` sobem **antes** da instalação, mesmo que a mudança seja de um
 ### Por que a checagem de manifesto não é opcional
 
 Nome de classe no manifesto é uma **string**: o compilador não valida. Renomear a classe e esquecer
-o manifesto compila, empacota, passa nos 270 testes de JVM e gera os dois APKs — e o app morre no
+o manifesto compila, empacota, passa nos 357 testes de JVM e gera os dois APKs — e o app morre no
 aparelho com `ClassNotFoundException`. Já aconteceu (BUG-053).
 
 ```bash
@@ -343,3 +377,5 @@ trabalho neste projeto (já aconteceu numa refatoração de ~96 arquivos).
    deixado para trás.
 6. O commit não mexe em `local.properties`, keystore, `tools/data-src/` nem em arquivo de outro
    agente.
+7. Se a tarefa tocou o corretor (sugestões, dicionários, digitação), **`TesteDeSaudeDoCorretor`
+   rodou e passou** (§7) — é a prova de que ele continua sugerindo, corrigindo e prevendo.

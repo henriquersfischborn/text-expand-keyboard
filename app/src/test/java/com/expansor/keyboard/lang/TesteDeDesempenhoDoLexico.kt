@@ -93,6 +93,31 @@ class TesteDeDesempenhoDoLexico {
             "sugerir teve media de ${arredondar2(mediaRealista)} us, esperava bem abaixo de 20 ms",
             mediaRealista < 20_000.0 && mediaLarga < 20_000.0
         )
+
+        // ---- latencia da completude de prefixo (roda a cada tecla, como `sugerir`) ----
+        // Prefixos curtos são o pior caso: o subtree de duas letras é o maior de todos.
+        val prefixos = consultasDePresenca.map { it.take(minOf(4, it.length)) }.distinct()
+        repeat(2000) { indice -> pt.completar(prefixos[indice % prefixos.size], Idioma.PT_BR, 6) }
+        var totalCompletar = 0L
+        var piorCompletar = 0L
+        var completudesVazias = 0
+        for (prefixo in prefixos) {
+            val inicio = System.nanoTime()
+            val completude = pt.completar(prefixo, Idioma.PT_BR, 6)
+            val decorrido = System.nanoTime() - inicio
+            totalCompletar += decorrido
+            if (decorrido > piorCompletar) piorCompletar = decorrido
+            if (completude.isEmpty()) completudesVazias++
+        }
+        val mediaCompletar = totalCompletar / 1000.0 / prefixos.size
+        println(
+            "[medicao-lex] completar: ${prefixos.size} prefixos, media ${arredondar2(mediaCompletar)} us, " +
+                "pior ${arredondar2(piorCompletar / 1000.0)} us, $completudesVazias vazios"
+        )
+        assertTrue(
+            "completar teve media de ${arredondar2(mediaCompletar)} us, esperava bem abaixo de 5 ms",
+            mediaCompletar < 5_000.0
+        )
     }
 
     // ---- auxiliares --------------------------------------------------------------------------

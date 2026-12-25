@@ -31,6 +31,10 @@ class SessaoDeEntradaAndroid(
     private var fimDaSelecao: Int = -1
     private var comprimentoDaComposicao: Int = 0
 
+    /** Limites da região de composição que o editor acredita que temos aberta (-1 = nenhuma). */
+    private var inicioDaComposicao: Int = -1
+    private var fimDaComposicao: Int = -1
+
     override val estaViva: Boolean
         get() = provedorDeConexao() != null
 
@@ -59,11 +63,35 @@ class SessaoDeEntradaAndroid(
         fimDaSelecao = novoFimDaSelecao
     }
 
+    /**
+     * O mesmo informe, com a região de composição que o editor reconhece
+     * (`onUpdateSelection(…, candidatesStart, candidatesEnd)`).
+     *
+     * Só uma região **positiva** atualiza o que sabemos. `candidatesStart < 0` quer dizer "não há
+     * região" em uns editores e "não sei" em outros (e há quem reporte `0, 0`), e tratar esses casos
+     * como "o editor confirmou a palavra" faria o teclado reancorar a composição a cada tecla, com
+     * dois IPCs a mais por letra. A previsão local continua valendo até o editor dizer outra coisa.
+     */
+    fun aoSelecaoDoEditor(
+        novoInicioDaSelecao: Int,
+        novoFimDaSelecao: Int,
+        candidatosInicio: Int,
+        candidatosFim: Int
+    ) {
+        aoSelecaoDoEditor(novoInicioDaSelecao, novoFimDaSelecao)
+        if (candidatosInicio >= 0 && candidatosFim > candidatosInicio) {
+            inicioDaComposicao = candidatosInicio
+            fimDaComposicao = candidatosFim
+        }
+    }
+
     /** Chamado quando um novo campo começa; o cursor é desconhecido até o editor reportá-lo. */
     fun reiniciarSelecao() {
         cursor = -1
         fimDaSelecao = -1
         comprimentoDaComposicao = 0
+        inicioDaComposicao = -1
+        fimDaComposicao = -1
     }
 
     override fun atualizarSelecao() {
@@ -87,6 +115,11 @@ class SessaoDeEntradaAndroid(
             if (novo >= 0) {
                 cursor = novo
                 fimDaSelecao = novo
+                inicioDaComposicao = (novo - texto.length).coerceAtLeast(0)
+                fimDaComposicao = novo
+            } else {
+                inicioDaComposicao = -1
+                fimDaComposicao = -1
             }
             comprimentoDaComposicao = texto.length
         }
@@ -103,6 +136,8 @@ class SessaoDeEntradaAndroid(
                 fimDaSelecao = novo
             }
             comprimentoDaComposicao = 0
+            inicioDaComposicao = -1
+            fimDaComposicao = -1
         }
         return ok
     }
@@ -111,7 +146,21 @@ class SessaoDeEntradaAndroid(
         val ic = provedorDeConexao() ?: return false
         val ok = ic.finishComposingText()
         comprimentoDaComposicao = 0
+        inicioDaComposicao = -1
+        fimDaComposicao = -1
         return ok
+    }
+
+    /**
+     * A região de composição que o editor reconhece tem exatamente o comprimento do buffer e
+     * termina no cursor? Se sim, [definirTextoEmComposicao] **substitui** essa região; se não,
+     * substitui nada e insere o texto no cursor.
+     */
+    override fun regiaoDeComposicaoAtiva(comprimentoEsperado: Int): Boolean {
+        if (comprimentoEsperado <= 0) return false
+        if (inicioDaComposicao < 0 || fimDaComposicao < inicioDaComposicao) return false
+        if (cursor >= 0 && fimDaComposicao != cursor) return false
+        return fimDaComposicao - inicioDaComposicao == comprimentoEsperado
     }
 
     /**
@@ -133,6 +182,8 @@ class SessaoDeEntradaAndroid(
         val ok = ic.deleteSurroundingText(antes, depois)
         if (ok && cursor >= 0 && !temSelecao) cursor = max(0, cursor - antes)
         comprimentoDaComposicao = 0
+        inicioDaComposicao = -1
+        fimDaComposicao = -1
         return ok
     }
 
@@ -145,6 +196,8 @@ class SessaoDeEntradaAndroid(
         }
         if (ok && cursor >= 0 && !temSelecao) cursor = max(0, cursor - antes)
         comprimentoDaComposicao = 0
+        inicioDaComposicao = -1
+        fimDaComposicao = -1
         return ok
     }
 
@@ -164,6 +217,8 @@ class SessaoDeEntradaAndroid(
             cursor = inicio
             fimDaSelecao = inicio
             comprimentoDaComposicao = 0
+            inicioDaComposicao = -1
+            fimDaComposicao = -1
         }
         return ok
     }
@@ -177,6 +232,8 @@ class SessaoDeEntradaAndroid(
         cursor = -1
         fimDaSelecao = -1
         comprimentoDaComposicao = 0
+        inicioDaComposicao = -1
+        fimDaComposicao = -1
         return pressionou && soltou
     }
 
@@ -185,6 +242,8 @@ class SessaoDeEntradaAndroid(
         cursor = -1
         fimDaSelecao = -1
         comprimentoDaComposicao = 0
+        inicioDaComposicao = -1
+        fimDaComposicao = -1
         return ic.performEditorAction(acao)
     }
 

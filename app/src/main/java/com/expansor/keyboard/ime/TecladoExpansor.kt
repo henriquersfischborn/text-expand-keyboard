@@ -23,6 +23,7 @@ import com.expansor.keyboard.core.expansion.IndiceDeComandos
 import com.expansor.keyboard.core.expansion.InterpretadorDeVariaveis
 import com.expansor.keyboard.core.input.PerfilDoEditor
 import com.expansor.keyboard.core.input.PerfilDoCampo
+import com.expansor.keyboard.core.lang.EstadoDoLexico
 import com.expansor.keyboard.core.model.Comando
 import com.expansor.keyboard.core.model.Idioma
 import com.expansor.keyboard.core.model.Configuracoes
@@ -148,6 +149,17 @@ class TecladoExpansor : InputMethodService(),
                 aplicarAparencia()
             }
         }
+        // O léxico carrega em segundo plano, depois do primeiro quadro. Sem esta coleta, a faixa
+        // ficava vazia até a *próxima* tecla — e um campo aberto e parado parecia um teclado sem
+        // corretor nenhum. Ao ficar pronto: descarta as respostas calculadas enquanto carregava e
+        // recalcula a faixa do campo atual.
+        escopoDoServico.launch {
+            containerDoApp.lexico.estado.collect { estado ->
+                if (estado !is EstadoDoLexico.Pronto) return@collect
+                containerDoApp.motorDeSugestoes.invalidar()
+                motor.atualizar()
+            }
+        }
     }
 
     override fun onDestroy() {
@@ -229,6 +241,9 @@ class TecladoExpansor : InputMethodService(),
 
     override fun onFinishInput() {
         motor.encerrarEntrada()
+        // Grava o que foi aprendido de frases enquanto este campo estava aberto. A gravação normal é
+        // atrasada (a cada 4 s) para não escrever em disco no caminho da digitação.
+        containerDoApp.frasesPessoais.descarregar()
         fecharFormularioDeVariaveisEmSilencio()
         fecharPainel()
         super.onFinishInput()
@@ -245,7 +260,7 @@ class TecladoExpansor : InputMethodService(),
         super.onUpdateSelection(
             oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd
         )
-        sessaoDeEntrada.aoSelecaoDoEditor(newSelStart, newSelEnd)
+        sessaoDeEntrada.aoSelecaoDoEditor(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         motor.selecaoAlterada(newSelStart, candidatesStart, candidatesEnd)
     }
 
@@ -697,6 +712,21 @@ class TecladoExpansor : InputMethodService(),
      */
     override fun palavraDesconhecidaMantida(palavra: String) {
         containerDoApp.dicionarioPessoal.adicionar(palavra)
+    }
+
+    /**
+     * O usuário escreveu [palavra] logo depois de [anterior]: é isto que ensina o teclado a prever
+     * a próxima palavra das frases que ele usa (`oi` -> `bom`).
+     *
+     * As guardas não são zelo: campo de senha, campo marcado como "sem sugestões", modo incógnito e
+     * a opção desligada nas configurações nunca chegam ao disco. A primeira palavra de uma frase não
+     * ensina nada (não há par) e é descartada.
+     */
+    override fun palavraConfirmada(anterior: String, palavra: String) {
+        if (anterior.isEmpty() || palavra.isEmpty()) return
+        if (!configuracoes.aprenderFrasesPessoais) return
+        if (!motor.perfil.aprendizadoPermitido) return
+        containerDoApp.frasesPessoais.registrar(anterior, palavra)
     }
 
     override fun acaoDoEditorAlterada(identificadorDeAcao: Int) {

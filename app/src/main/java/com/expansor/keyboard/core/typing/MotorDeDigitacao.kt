@@ -85,6 +85,17 @@ class MotorDeDigitacao(
          * pessoal.
          */
         fun palavraDesconhecidaMantida(palavra: String) {}
+
+        /**
+         * Duas palavras que o usuário escreveu em sequência (`oi` e depois `bom`).
+         *
+         * É o único sinal que alimenta a previsão de frases pessoais. Quem decide se pode aprender
+         * — campo sensível, modo incógnito, configuração desligada — é quem escuta, não o motor:
+         * aqui não há política, só o fato de uma palavra ter vindo depois da outra.
+         *
+         * @param anterior a palavra imediatamente antes, ou vazio no início do campo/frase.
+         */
+        fun palavraConfirmada(anterior: String, palavra: String) {}
     }
 
     var perfil: PerfilDoCampo = PerfilDoCampo.PADRAO
@@ -146,6 +157,11 @@ class MotorDeDigitacao(
 
     fun iniciarEntrada(perfilDoCampo: PerfilDoCampo) {
         perfil = perfilDoCampo
+        // A região de composição pertence ao campo anterior: a plataforma chama `onStartInput` com
+        // `restarting = true` depois de uma mudança de configuração e quando um aplicativo chama
+        // `restartInput`, e esquecer só o buffer local deixava a região viva com a palavra antiga —
+        // a primeira letra da palavra nova a substituía (BUG-066).
+        sessao.encerrarComposicao()
         limparComposicao()
         ultimaCorrecao = null
         shiftPressionado = false
@@ -168,14 +184,22 @@ class MotorDeDigitacao(
     /** Chamado pelo IME quando o editor informa uma nova seleção. */
     fun selecaoAlterada(inicioDaNovaSelecao: Int, inicioDaComposicao: Int, fimDaComposicao: Int) {
         // O editor espelha nossas próprias edições; só um cursor *diferente* significa que o
-        // usuário (ou o app) o moveu, e nesse caso uma palavra em composição que ainda guardamos
-        // está obsoleta.
+        // usuário (ou o app) o moveu — mas "diferente" também acontece quando o informe chega
+        // atrasado, e aí a palavra em composição continua no campo e continua sendo nossa.
         if (cursorEsperado >= 0 && inicioDaNovaSelecao != cursorEsperado) {
             // `ultimaCorrecao` não é descartada aqui de propósito: um eco do editor que divirja da
             // previsão (BUG-008) apagaria em silêncio o desfazer que o usuário ainda vê na faixa.
             // Quem valida o desfazer é a releitura do campo em `desfazerUltimaCorrecao`, que só age
             // se a palavra corrigida ainda estiver imediatamente antes do cursor.
-            limparComposicao()
+            if (composicaoAindaEstaNoCampo()) {
+                cursorEsperado = inicioDaNovaSelecao
+            } else {
+                // Encerrar a composição faz parte do abandono, não é zelo: sem isso a região que o
+                // editor ainda considera nossa ficava órfã, e a tecla seguinte escrevia o buffer
+                // por cima dela (BUG-008).
+                sessao.encerrarComposicao()
+                limparComposicao()
+            }
         } else if (cursorEsperado < 0) {
             // Não tínhamos previsão para comparar — a primeira edição em um campo, ou logo depois
             // de um evento de tecla. O que o editor informa é a verdade: adotamos e mantemos a
@@ -185,6 +209,37 @@ class MotorDeDigitacao(
         }
         atualizarContexto()
         atualizar()
+    }
+
+    /**
+     * O campo é a autoridade sobre o texto, então é ele que decide se um informe de seleção
+     * divergente é um eco atrasado (a palavra que compomos continua inteira antes do cursor) ou um
+     * movimento de cursor de verdade (o texto antes do cursor é outro).
+     */
+    private fun composicaoAindaEstaNoCampo(): Boolean {
+        if (emComposicao.isEmpty()) return false
+        val antes = textoAntes(emComposicao.length)
+        return antes.length == emComposicao.length && antes.endsWith(emComposicao)
+    }
+
+    /**
+     * Garante que a região de composição é mesmo nossa antes de escrever [emComposicao] nela.
+     *
+     * Um editor que confirma a palavra por conta própria (WebView, alguns campos Compose) deixa de
+     * reconhecer a região; escrever então **insere** o buffer inteiro no cursor em vez de
+     * substituí-lo, e `casa` + `s` virava `casacasa`. Nesse caso a palavra é reancorada: sai do
+     * campo e volta como região de composição. Fora dele, isto não custa nenhum IPC — a resposta
+     * vem da previsão local.
+     */
+    private fun garantirComposicao() {
+        if (emComposicao.isEmpty()) return
+        if (sessao.regiaoDeComposicaoAtiva(emComposicao.length)) return
+        val palavra = emComposicao.toString()
+        val antes = textoAntes(palavra.length)
+        if (antes.length != palavra.length || !antes.endsWith(palavra)) return
+        if (!apagarPontosDeCodigoAntes(palavra.length)) return
+        sessao.definirTextoEmComposicao(palavra, 1)
+        sincronizarCursor()
     }
 
     private fun limparComposicao() {
@@ -203,6 +258,7 @@ class MotorDeDigitacao(
         if (sessao.temSelecao && emComposicao.isNotEmpty()) {
             emComposicao.setLength(0)
         }
+        garantirComposicao()
         val maiuscula = shiftAtivo
         val caractere = if (bruto.isLetter() && maiuscula) bruto.uppercaseChar() else bruto
         emComposicao.append(caractere)
@@ -222,6 +278,7 @@ class MotorDeDigitacao(
         shiftPressionado = false
         if (emComposicao.isNotEmpty()) {
             // Um símbolo encerra a palavra, mas não pode ser autocorrigido.
+            garantirComposicao()
             sessao.confirmarTexto(emComposicao.toString(), 1)
             emComposicao.setLength(0)
         }
@@ -390,13 +447,19 @@ class MotorDeDigitacao(
         }
 
         if (emComposicao.isNotEmpty()) {
+            // A palavra em composição pode já ter sido confirmada pelo editor; reancorá-la antes de
+            // recomeçar a composição é o que impede a letra apagada de voltar.
+            garantirComposicao()
             emComposicao.removeLastCodePoint()
             if (emComposicao.isEmpty()) sessao.encerrarComposicao() else sessao.definirTextoEmComposicao(emComposicao, 1)
             sincronizarCursor()
             aposEdicao()
             return
         }
-        apagarPontosDeCodigoAntes(1)
+        // Um toque no `⌫` tem de apagar alguma coisa quando há texto antes do cursor. Se as duas vias
+        // da plataforma se recusarem, o evento de tecla é o último recurso — antes o toque terminava
+        // em silêncio (o resultado nem era consultado).
+        if (!apagarPontosDeCodigoAntes(1)) apagarComTeclaDeApagar()
         aposEdicao()
     }
 
@@ -426,7 +489,7 @@ class MotorDeDigitacao(
             // confirmou por conta própria (ou outro app reescreveu a região), apagar `quantidade`
             // pontos comia a palavra *anterior* — texto que o usuário não pediu para perder.
             if (textoAntes(quantidade * 2).endsWith(palavra)) {
-                apagarPontosDeCodigoAntes(quantidade)
+                if (!apagarPontosDeCodigoAntes(quantidade)) apagarComTeclaDeApagar(quantidade)
                 aposEdicao()
                 return
             }
@@ -437,7 +500,9 @@ class MotorDeDigitacao(
         while (i > 0 && !RegrasDeTexto.ehCaractereDePalavra(antes[i - 1])) i--
         while (i > 0 && (RegrasDeTexto.ehCaractereDePalavra(antes[i - 1]) || antes[i - 1] == '\'')) i--
         val quantidade = antes.length - i
-        apagarPontosDeCodigoAntes(if (quantidade > 0) quantidade else 1)
+        if (!apagarPontosDeCodigoAntes(if (quantidade > 0) quantidade else 1)) {
+            apagarComTeclaDeApagar(if (quantidade > 0) quantidade else 1)
+        }
         aposEdicao()
     }
 
@@ -702,6 +767,7 @@ class MotorDeDigitacao(
         val renderizado = InterpretadorDeVariaveis.renderizar(comando.corpo, valores, idioma().etiqueta)
         if (renderizado.isEmpty()) return false
         if (emComposicao.isNotEmpty()) {
+            garantirComposicao()
             sessao.confirmarTexto(emComposicao.toString(), 1)
             emComposicao.setLength(0)
         }
@@ -718,6 +784,7 @@ class MotorDeDigitacao(
         when (sugestao.tipo) {
             TipoDeSugestao.PALAVRA_ATUAL, TipoDeSugestao.PALAVRA_DIGITADA -> {
                 if (emComposicao.isEmpty()) return false
+                garantirComposicao()
                 val mantida = sugestao.texto
                 val aprendivel = sugestao.tipo == TipoDeSugestao.PALAVRA_DIGITADA &&
                     perfil.aprendizadoPermitido &&
@@ -742,9 +809,13 @@ class MotorDeDigitacao(
                 } else if (!contextoAntes.endsWith(" ")) {
                     sessao.confirmarTexto(" ", 1)
                 }
+                // Aceitar uma previsão é o sinal mais forte que existe: a frase aconteceu de fato
+                // na cabeça do usuário, e o par entra no modelo pessoal como qualquer outro.
+                val anterior = FormaDaPalavra.ultimaPalavraAntesDe(contextoAntes).orEmpty()
                 sessao.confirmarTexto(sugestao.texto, 1)
                 sincronizarCursor()
                 aposEdicao()
+                ouvinte.palavraConfirmada(anterior, sugestao.texto)
                 return true
             }
 
@@ -843,6 +914,7 @@ class MotorDeDigitacao(
     // ------------------------------------------------------------------ auxiliares
 
     private fun confirmarPalavraEmComposicao(manterEspacoFinal: Boolean) {
+        garantirComposicao()
         val palavra = emComposicao.toString()
         emComposicao.setLength(0)
         if (palavra.isEmpty()) {
@@ -874,6 +946,10 @@ class MotorDeDigitacao(
         sessao.confirmarTexto(palavraFinal, 1)
         if (manterEspacoFinal) sessao.confirmarTexto(" ", 1)
         sincronizarCursor()
+        // A palavra que acabou de ser confirmada entra no modelo de frases com a que veio antes
+        // dela. `contextoAntes` ainda termina nesta palavra (a região de composição fica antes do
+        // cursor), e é `palavraAntesDaUltima` que devolve a *anterior* a ela.
+        ouvinte.palavraConfirmada(RegrasDeTexto.palavraAntesDaUltima(contextoAntes).orEmpty(), palavraFinal)
     }
 
     private fun textoAntes(limite: Int): String = sessao.textoAntesDoCursor(limite)?.toString() ?: ""
@@ -896,32 +972,51 @@ class MotorDeDigitacao(
     /** Apaga [quantidade] pontos de código antes do cursor, com recuo para unidades UTF-16. */
     private fun apagarPontosDeCodigoAntes(quantidade: Int): Boolean {
         if (quantidade <= 0) return true
+        // Fotografia **fresca** do campo, tirada imediatamente antes da tentativa. Antes a
+        // comparação usava [contextoAntes], o cache por edição, e não era a mesma coisa: o cache
+        // envelhece entre a última notificação de seleção e o toque, e uma divergência de um
+        // caractere era lida como "o editor já apagou". A tecla então não apagava nada, sem som,
+        // sem vibração e sem nada na tela — o "o apagar às vezes não clica".
+        val antesDaTentativa = textoAntes(quantidade)
         if (sessao.apagarPontosDeCodigoAoRedor(quantidade, 0)) {
             sincronizarCursor()
             return true
         }
         // A plataforma recusou a via por pontos de código. Antes de repetir pela via de unidades,
         // confira no campo que nada saiu: há editores que apagam e devolvem false, e o laço abaixo
-        // comia um caractere a mais em cima do que aquela chamada já tinha apagado (BUG-061). A
-        // comparação usa o contexto em cache, então a via normal continua com as mesmas leituras.
-        val esperado = if (contextoAntes.length >= quantidade) {
-            contextoAntes.takeLast(quantidade)
-        } else {
-            contextoAntes
-        }
-        if (textoAntes(quantidade) != esperado) {
+        // comia um caractere a mais em cima do que aquela chamada já tinha apagado (BUG-061).
+        if (textoAntes(quantidade) != antesDaTentativa) {
             sincronizarCursor()
             return true
         }
         var restante = quantidade
         while (restante > 0) {
             val antes = textoAntes(2)
+            // Campo vazio: não há o que apagar por aqui. Devolver false manda o chamador para o
+            // evento de tecla, que também não tem o que apagar — e é assim que deve ser.
+            if (antes.isEmpty()) return false
             val unidades = if (antes.length >= 2 && Character.isHighSurrogate(antes[antes.length - 2])) 2 else 1
             if (!sessao.apagarTextoAoRedor(unidades, 0)) return false
             restante--
         }
         sincronizarCursor()
         return true
+    }
+
+    /**
+     * O último recurso do apagar: a tecla `KEYCODE_DEL` de verdade.
+     *
+     * `deleteSurroundingText(InCodePoints)` é opcional na prática — WebView e alguns campos
+     * Compose devolvem false, ou aceitam a chamada sem apagar nada. Quando as duas vias da
+     * plataforma falham, o toque no `⌫` antes terminava em nada: nenhum caractere saía e o
+     * resultado nem era consultado. Todo editor entende o evento de tecla, e é o caminho que o
+     * próprio teclado do sistema usa.
+     */
+    private fun apagarComTeclaDeApagar(quantidade: Int = 1) {
+        val vezes = quantidade.coerceIn(1, LIMITE_DE_APAGAMENTO_POR_EVENTO)
+        repeat(vezes) { sessao.enviarEventoDeTecla(CODIGO_DA_TECLA_APAGAR) }
+        sessao.atualizarSelecao()
+        atualizarContexto()
     }
 
     private fun StringBuilder.removeLastCodePoint() {
@@ -962,5 +1057,15 @@ class MotorDeDigitacao(
          * maiúsculas. Acima disto são dois toques com intenções separadas, e o segundo desarma.
          */
         const val JANELA_DO_TOQUE_DUPLO_MS = 400L
+
+        /**
+         * `android.view.KeyEvent.KEYCODE_DEL`: a tecla física de apagar, o último recurso quando o
+         * editor recusa as duas vias de apagamento por conexão. O valor é replicado aqui porque
+         * `core/` não importa `android.view`.
+         */
+        const val CODIGO_DA_TECLA_APAGAR = 67
+
+        /** Teto de eventos de tecla enviados de uma vez (uma palavra longa nunca passa disto). */
+        const val LIMITE_DE_APAGAMENTO_POR_EVENTO = 32
     }
 }

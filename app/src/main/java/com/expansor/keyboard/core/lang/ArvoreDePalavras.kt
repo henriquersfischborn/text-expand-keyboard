@@ -180,6 +180,75 @@ internal class ArvoreDePalavras(
         return encontrados
     }
 
+    /**
+     * As palavras que **começam** com [prefixo], as mais frequentes primeiro.
+     *
+     * A busca por distância de edição não serve para isto: enquanto o usuário digita `ningu`, as
+     * letras que faltam de `ninguém` são inserções (1,0 cada) e ficam fora do orçamento da busca —
+     * a faixa ficava vazia no meio de uma palavra real. Completar o prefixo é outra pergunta, e é
+     * a mais barata de todas: nenhuma edição, só descer a trie e listar os terminais dali para
+     * baixo.
+     *
+     * Escreve até [maximoDeResultados] índices em [indicesDeResultado] e devolve quantos escreveu.
+     * [maximoDeNos] limita a varredura do subtree: um prefixo de duas letras tem milhares de nós, e
+     * esta chamada roda a cada tecla.
+     */
+    fun completar(
+        prefixo: CharSequence,
+        maximoDeResultados: Int,
+        maximoDeNos: Int,
+        indicesDeResultado: IntArray
+    ): Int {
+        if (prefixo.isEmpty() || maximoDeResultados <= 0) return 0
+        var no = 0
+        for (i in prefixo.indices) {
+            val c = prefixo[i]
+            var filho = primeiroFilho[no]
+            while (filho != -1 && caractereDoNo[filho] != c) filho = proximoIrmao[filho]
+            if (filho == -1) return 0
+            no = filho
+        }
+
+        var encontrados = 0
+        var visitas = 0
+        val pilha = IntArray(comprimentoMaximoDePalavra + 1)
+        var profundidade = 0
+        pilha[0] = no
+        while (profundidade >= 0) {
+            val atual = pilha[profundidade]
+            profundidade--
+            val indiceDaPalavra = palavraDoNo[atual]
+            if (indiceDaPalavra >= 0) {
+                encontrados = oferecerPorFrequencia(indiceDaPalavra, encontrados, maximoDeResultados, indicesDeResultado)
+            }
+            var filho = primeiroFilho[atual]
+            while (filho != -1) {
+                if (++visitas > maximoDeNos) return encontrados
+                if (profundidade + 1 < pilha.size) pilha[++profundidade] = filho
+                filho = proximoIrmao[filho]
+            }
+        }
+        return encontrados
+    }
+
+    /** Inserção no ranking top-N por frequência decrescente (empate: índice menor, que é a ordem do corpus). */
+    private fun oferecerPorFrequencia(
+        indice: Int,
+        encontrados: Int,
+        maximoDeResultados: Int,
+        indices: IntArray
+    ): Int {
+        val frequencia = frequencias[indice]
+        var posicao = if (encontrados < maximoDeResultados) encontrados else maximoDeResultados - 1
+        if (encontrados == maximoDeResultados && frequencia <= frequencias[indices[posicao]]) return encontrados
+        while (posicao > 0 && frequencias[indices[posicao - 1]] < frequencia) {
+            indices[posicao] = indices[posicao - 1]
+            posicao--
+        }
+        indices[posicao] = indice
+        return if (encontrados < maximoDeResultados) encontrados + 1 else encontrados
+    }
+
     /** Verdadeiro quando a palavra do reservatório em [indice] é exatamente [consulta] (a caixa já está normalizada). */
     private fun ehIgualAConsulta(indice: Int, consulta: CharSequence): Boolean {
         val comprimento = comprimentos[indice]
@@ -331,5 +400,13 @@ internal class ArvoreDePalavras(
 
         /** Teto de nós da trie visitados por consulta, para manter o IME responsivo. */
         const val MAXIMO_DE_NOS_DE_BUSCA = 120_000
+
+        /**
+         * Teto de nós visitados ao completar um prefixo. É bem menor que o da busca por edição
+         * porque a completação roda **toda tecla** e não precisa do subtree inteiro: os doze
+         * resultados mais frequentes de um prefixo de duas letras aparecem nos primeiros milhares
+         * de nós.
+         */
+        const val MAXIMO_DE_NOS_DE_COMPLETACAO = 6_000
     }
 }

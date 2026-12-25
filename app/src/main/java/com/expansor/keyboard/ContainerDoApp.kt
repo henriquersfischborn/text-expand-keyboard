@@ -8,6 +8,7 @@ import com.expansor.keyboard.core.lang.ProvedorDeLexico
 import com.expansor.keyboard.core.store.RepositorioDeComandos
 import com.expansor.keyboard.core.store.RepositorioDeConfiguracoes
 import com.expansor.keyboard.core.store.RepositorioDeDicionarioPessoal
+import com.expansor.keyboard.core.store.RepositorioDeFrasesPessoais
 import com.expansor.keyboard.core.suggest.MotorDeAutocorrecao
 import com.expansor.keyboard.core.suggest.ProvedorDeSugestoes
 import kotlinx.coroutines.CoroutineScope
@@ -43,9 +44,25 @@ class ContainerDoApp(context: Context) {
         ProvedorDeLexico(contextoDoApp, escopoDoApp, dicionarioPessoal)
     }
 
+    /**
+     * As frases de duas palavras que o usuário escreve com frequência (`oi` -> `bom`).
+     *
+     * É o análogo do "histórico pessoal" dos teclados grandes, reduzido ao mínimo que prevê a
+     * próxima palavra: pares de palavras e sua contagem, no aparelho, apagáveis em um toque. Ver
+     * `core/store/RepositorioDeFrasesPessoais`.
+     */
+    val frasesPessoais: RepositorioDeFrasesPessoais by lazy {
+        RepositorioDeFrasesPessoais(contextoDoApp, escopoDoApp)
+    }
+
     /** Sugestões exibidas na faixa. */
     val motorDeSugestoes: ProvedorDeSugestoes by lazy {
-        FabricaDeProvedorDeSugestoes.criar(lexico, dicionarioPessoal)
+        FabricaDeProvedorDeSugestoes.criar(lexico, dicionarioPessoal) {
+            // Desligar o aprendizado também desliga o uso do que já foi aprendido: a opção diz
+            // "não use o que eu escrevo", e continuar prevendo com os dados antigos seria o
+            // contrário disso.
+            if (configuracoes.atual.aprenderFrasesPessoais) frasesPessoais.modelo else null
+        }
     }
 
     /** Política de autocorreção aplicada quando uma palavra é confirmada. */

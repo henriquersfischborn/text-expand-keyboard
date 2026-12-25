@@ -2,6 +2,7 @@ package com.expansor.keyboard.core.suggest
 
 import com.expansor.keyboard.core.lang.Lexico
 import com.expansor.keyboard.core.lang.ModeloDeAmbiguidade
+import com.expansor.keyboard.core.lang.ModeloDeFrasesPessoais
 import com.expansor.keyboard.core.model.Configuracoes
 import com.expansor.keyboard.core.model.Idioma
 import com.expansor.keyboard.core.text.RegrasDeTexto
@@ -35,7 +36,13 @@ class ProvedorDeSugestoesDoMotor(
     /** Instantâneo do dicionário pessoal, já em minúsculas (ver RepositorioDeDicionarioPessoal). */
     private val palavrasPessoais: () -> Set<String> = { emptySet() },
     /** Costura para um detector de idioma de verdade; por padrão usa a heurística do léxico. */
-    portaoDeIdioma: PortaoDeIdioma? = null
+    portaoDeIdioma: PortaoDeIdioma? = null,
+    /**
+     * As sequências que **este** usuário escreve (`oi` -> `bom`), aprendidas no aparelho. Elas vêm
+     * antes do corpus: o que a pessoa escreve vale mais que a média da língua. Ver
+     * [com.expansor.keyboard.core.lang.ModeloDeFrasesPessoais].
+     */
+    private val frasesPessoais: () -> ModeloDeFrasesPessoais? = { null }
 ) : ProvedorDeSugestoes {
 
     private val cache = CacheDeSugestoes()
@@ -44,12 +51,19 @@ class ProvedorDeSugestoesDoMotor(
     private var lexicoEmCache: Lexico? = null
     private var portaoHeuristico: PortaoDeIdioma = PortaoDeIdioma.NENHUM
 
+    /** Instantâneo do dicionário pessoal usado na última consulta (ver [sugerir]). */
+    private var pessoaisEmCache: Set<String>? = null
+
+    /** Versão do modelo de frases da última consulta (ver [invalidarSeOsPessoaisMudaram]). */
+    private var versaoDasFrases: Long = -1
+
     override fun sugerir(pedido: PedidoDeSugestao): List<Sugestao> {
         if (pedido.campoSeguro) return NENHUMA_SUGESTAO
         val configuracoes = pedido.configuracoes
         if (!configuracoes.sugestoesAtivas) return NENHUMA_SUGESTAO
         val limite = pedido.limite.coerceIn(0, MAXIMO_DE_CHIPS)
         if (limite == 0) return NENHUMA_SUGESTAO
+        invalidarSeOsPessoaisMudaram()
         val dicionario = lexico() ?: return NENHUMA_SUGESTAO
         val idioma = pedido.idioma
         if (!dicionario.estaCarregado(idioma)) return NENHUMA_SUGESTAO
@@ -70,7 +84,24 @@ class ProvedorDeSugestoesDoMotor(
      * Descarta o cache: chame depois que o léxico termina de carregar ou que uma palavra pessoal é
      * acrescentada.
      */
-    fun invalidar() {
+    override fun invalidar() {
+        cache.limpar()
+    }
+
+    /**
+     * Uma palavra pessoal nova muda a resposta para a mesma consulta (ela deixa de ser corrigível e
+     * passa a contar como conhecida), e a chave do cache não sabe disso. A identidade do conjunto é
+     * o sinal: `RepositorioDeDicionarioPessoal` substitui o `Set` inteiro a cada mudança.
+     *
+     * O modelo de frases tem o mesmo problema por outro motivo — aprender `oi -> bom` muda a
+     * continuação de `oi b` —, e ele resolve com um contador de versão.
+     */
+    private fun invalidarSeOsPessoaisMudaram() {
+        val pessoais = palavrasPessoais()
+        val versao = frasesPessoais()?.versao ?: -1L
+        if (pessoais === pessoaisEmCache && versao == versaoDasFrases) return
+        pessoaisEmCache = pessoais
+        versaoDasFrases = versao
         cache.limpar()
     }
 
@@ -79,12 +110,7 @@ class ProvedorDeSugestoesDoMotor(
     private fun prever(pedido: PedidoDeSugestao, dicionario: Lexico, limite: Int): List<Sugestao> {
         if (!pedido.configuracoes.previsaoDeProximaPalavra) return NENHUMA_SUGESTAO
         val anterior = FormaDaPalavra.ultimaPalavraAntesDe(pedido.antes) ?: return NENHUMA_SUGESTAO
-        val chaveAnterior = anterior.lowercase(Locale.ROOT)
-        val proximas = try {
-            dicionario.preverProxima(chaveAnterior, pedido.idioma, limite)
-        } catch (_: Throwable) {
-            return NENHUMA_SUGESTAO
-        }
+        val proximas = seguidoresDe(anterior, dicionario, pedido.idioma, limite)
         if (proximas.isEmpty()) return NENHUMA_SUGESTAO
         val capitalizar = RegrasDeTexto.deveCapitalizarProxima(pedido.antes)
         val saida = ArrayList<Sugestao>(minOf(proximas.size, limite))
@@ -92,6 +118,7 @@ class ProvedorDeSugestoesDoMotor(
             if (saida.size >= limite) break
             val texto = bruta.trim()
             if (texto.isEmpty() || texto.equals(anterior, ignoreCase = true)) continue
+            if (ehDuplicada(saida, texto)) continue
             val renderizado = if (capitalizar) {
                 FormaDaPalavra.aplicarEm(texto, PadraoDeCaixa.TITULO)
             } else {
@@ -102,6 +129,80 @@ class ProvedorDeSugestoesDoMotor(
             )
         }
         return if (saida.isEmpty()) NENHUMA_SUGESTAO else saida
+    }
+
+    /**
+     * As palavras que costumam vir depois de [anterior], somando as duas fontes nesta ordem: o que
+     * o usuário escreve (modelo pessoal) e o corpus do idioma.
+     *
+     * A ordem importa. Depois de `oi`, o corpus oferece `para`; quem escreve `bom` está dizendo ao
+     * teclado que, para *ele*, a frase é `bom dia`. O aprendizado pessoal é o único sinal de que o
+     * teclado dispõe sobre a vida do dono, e ele vence a média da língua.
+     */
+    private fun seguidoresDe(anterior: String, dicionario: Lexico, idioma: Idioma, limite: Int): List<String> {
+        val pessoais = frasesPessoais()?.preverDepois(anterior, limite).orEmpty()
+        val doCorpus = try {
+            dicionario.preverProxima(anterior.lowercase(Locale.ROOT), idioma, limite)
+        } catch (_: Throwable) {
+            emptyList()
+        }
+        if (pessoais.isEmpty()) return doCorpus
+        if (doCorpus.isEmpty()) return pessoais
+        val saida = ArrayList<String>(minOf(limite, pessoais.size + doCorpus.size))
+        for (palavra in pessoais) {
+            if (saida.size >= limite) return saida
+            saida.add(palavra)
+        }
+        for (palavra in doCorpus) {
+            if (saida.size >= limite) return saida
+            var repetida = false
+            for (existente in saida) {
+                if (existente.equals(palavra, ignoreCase = true)) {
+                    repetida = true
+                    break
+                }
+            }
+            if (!repetida) saida.add(palavra)
+        }
+        return saida
+    }
+
+    /**
+     * Continuação de uma frase que o usuário já começou: com `oi b` no cursor, `bom` — porque `oi`
+     * costuma ser seguido de `bom` no que esta pessoa escreve (ou no corpus).
+     *
+     * É o mesmo mecanismo do Gboard que o dono pediu: as primeiras letras bastam para o teclado
+     * reconhecer a frase e completá-la. A comparação é sem acento e sem caixa (`B` casa com `bom`),
+     * e a pastilha vem com a caixa que o usuário está usando.
+     */
+    private fun acrescentarContinuacaoDeFrase(
+        saida: MutableList<Sugestao>,
+        pedido: PedidoDeSugestao,
+        dicionario: Lexico,
+        palavra: String,
+        anterior: String,
+        limite: Int
+    ) {
+        if (!pedido.configuracoes.previsaoDeProximaPalavra) return
+        if (saida.size >= limite) return
+        if (anterior.isEmpty()) return
+        val digitado = FormaDaPalavra.normalizar(palavra)
+        if (digitado.length < MINIMO_PARA_CONTINUAR_FRASE) return
+        val seguidores = seguidoresDe(anterior, dicionario, pedido.idioma, LIMITE_DE_SEGUIDORES_DA_FRASE)
+        if (seguidores.isEmpty()) return
+        val padrao = FormaDaPalavra.padraoDe(palavra)
+        var acrescentadas = 0
+        for (seguidor in seguidores) {
+            if (saida.size >= limite || acrescentadas >= MAXIMO_DE_CONTINUACOES) return
+            val normalizado = FormaDaPalavra.normalizar(seguidor)
+            // Só completa o que o usuário começou a digitar, e nunca devolve o que já está lá.
+            if (normalizado.length <= digitado.length) continue
+            if (!normalizado.startsWith(digitado)) continue
+            val renderizado = FormaDaPalavra.aplicarEm(seguidor, padrao)
+            if (ehDuplicada(saida, renderizado)) continue
+            saida.add(Sugestao(renderizado, TipoDeSugestao.PALAVRA_ATUAL, confianca = 0.9 - 0.05 * saida.size))
+            acrescentadas++
+        }
     }
 
     // --------------------------------------------------------------- palavra atual
@@ -130,8 +231,14 @@ class ProvedorDeSugestoesDoMotor(
         } else {
             ambiguidade.sugerir(palavra, contexto, modelo)
         }
+        // A palavra que veio antes também decide a faixa (a continuação de frase depende dela), então
+        // ela é parte da chave do cache — sem isso, a mesma palavra digitada depois de outra palavra
+        // recebia as pastilhas da anterior.
+        val textoAntesDaPalavra = contexto ?: antesDaPalavra(pedido.antes, palavra)
+        val anterior = FormaDaPalavra.ultimaPalavraAntesDe(textoAntesDaPalavra).orEmpty()
 
-        cache.buscar(palavra, idioma, limite, configuracoes.sugestoesBilingues, antecessor)?.let { return it }
+        cache.buscar(palavra, idioma, limite, configuracoes.sugestoesBilingues, antecessor, anterior)
+            ?.let { return it }
 
         val portao = portaoPara(dicionario)
         val normalizada = FormaDaPalavra.normalizar(palavra)
@@ -175,6 +282,16 @@ class ProvedorDeSugestoesDoMotor(
                 )
             }
         }
+        // Completar a frase que o usuário começou vem antes de uma correção ortográfica de
+        // distância duvidosa: `oi b` -> `bom` é uma previsão de contexto, enquanto as candidatas
+        // para um fragmento de duas letras (`bo` -> `com`) são um palpite sobre o que ele quis
+        // digitar. As duas cabem na faixa quando há espaço.
+        acrescentarContinuacaoDeFrase(saida, pedido, dicionario, palavra, anterior, limite)
+        // A palavra que está sendo digitada como começo de outra (`descul` -> `desculpa`) é a
+        // pergunta mais frequente de todas enquanto se digita, e a busca por distância de edição
+        // não a responde (as letras que faltam seriam "erros"). Sem isto, a faixa ficava vazia no
+        // meio de palavras comuns.
+        if (!conhecida) acrescentarCompletacoes(saida, dicionario, palavra, idioma, padrao, limite)
         acrescentarCandidatas(saida, classificadas, padrao, limite)
 
         if (configuracoes.sugestoesBilingues && saida.size < limite && !conhecida) {
@@ -182,7 +299,7 @@ class ProvedorDeSugestoesDoMotor(
         }
 
         val resultado: List<Sugestao> = if (saida.isEmpty()) NENHUMA_SUGESTAO else saida
-        cache.guardar(palavra, idioma, limite, configuracoes.sugestoesBilingues, resultado, antecessor)
+        cache.guardar(palavra, idioma, limite, configuracoes.sugestoesBilingues, resultado, antecessor, anterior)
         return resultado
     }
 
@@ -198,6 +315,38 @@ class ProvedorDeSugestoesDoMotor(
             removidos++
         }
         return antes.subSequence(0, fim)
+    }
+
+    /**
+     * A palavra que está sendo digitada como começo de uma palavra do léxico (`descul` ->
+     * `desculpa`, `ningu` -> `ninguém`, `realme` -> `realmente`).
+     *
+     * São as candidatas de **completude**, não de correção: nenhuma letra foi digitada errado, e a
+     * ordem é a da frequência no corpus — completar com a palavra mais comum é o que o usuário
+     * espera. A caixa digitada é espelhada, como em todas as chips.
+     */
+    private fun acrescentarCompletacoes(
+        saida: MutableList<Sugestao>,
+        dicionario: Lexico,
+        palavra: String,
+        idioma: Idioma,
+        padrao: PadraoDeCaixa,
+        limite: Int
+    ) {
+        if (!FormaDaPalavra.ehPalavraSimples(palavra)) return
+        val completacoes = try {
+            dicionario.completar(palavra, idioma, LIMITE_DE_COMPLETACOES)
+        } catch (_: Throwable) {
+            emptyList()
+        }
+        for (completacao in completacoes) {
+            if (saida.size >= limite) return
+            if (completacao.length <= palavra.length) continue
+            if (!completacao.regionMatches(0, palavra, 0, palavra.length, ignoreCase = true)) continue
+            val texto = FormaDaPalavra.aplicarEm(completacao, padrao)
+            if (ehDuplicada(saida, texto)) continue
+            saida.add(Sugestao(texto, TipoDeSugestao.PALAVRA_ATUAL, confianca = 0.98 - 0.05 * saida.size))
+        }
     }
 
     private fun acrescentarCandidatas(
@@ -374,6 +523,18 @@ class ProvedorDeSugestoesDoMotor(
         const val MAXIMO_DE_CHIPS = 6
         const val DISTANCIA_MAXIMA = 3
         const val LIMITE_DE_BUSCA = 12
+
+        /** Letras digitadas que já bastam para o teclado reconhecer o começo da próxima palavra. */
+        const val MINIMO_PARA_CONTINUAR_FRASE = 2
+
+        /** Seguidores consultados ao completar uma frase (o dobro dos que cabem na faixa). */
+        const val LIMITE_DE_SEGUIDORES_DA_FRASE = 8
+
+        /** Teto de pastilhas de continuação de frase: as outras pertencem à correção da palavra. */
+        const val MAXIMO_DE_CONTINUACOES = 2
+
+        /** Completudes consultadas por tecla: o dobro do que cabe na faixa. */
+        const val LIMITE_DE_COMPLETACOES = 6
     }
 }
 

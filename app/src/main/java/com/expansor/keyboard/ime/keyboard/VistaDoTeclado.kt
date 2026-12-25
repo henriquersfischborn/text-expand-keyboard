@@ -934,15 +934,36 @@ class VistaDoTeclado @JvmOverloads constructor(
      * A tecla posicionada de um dedo. O índice guardado pode ter envelhecido se a grade foi
      * reconstruída no meio do gesto (a faixa de sugestões muda de altura e desloca as teclas), por
      * isso a tecla em si é a identidade: o índice é só um atalho.
+     *
+     * O terceiro caso é o que fazia o toque morrer em silêncio: quando a grade é reconstruída com a
+     * **mesma** tecla desenhada por uma definição diferente, `DefinicaoDeTecla` não é `==` e o
+     * ponteiro inteiro era descartado — o `⌫` tem peso 1,58 nas letras e 1,575 nos símbolos, então
+     * segurar o apagar e trocar de página (ou qualquer re-layout que troque o peso) deixava de
+     * apagar. A identidade que vale é o que a tecla **faz**, não quanto ela mede.
      */
     private fun posicionadaDe(estado: EstadoDoPonteiro): TeclaPosicionada? {
         val direta = posicionadas.getOrNull(estado.indiceDaTecla)
-        if (direta != null && direta.tecla == estado.tecla) return direta
+        if (direta != null && (direta.tecla == estado.tecla || mesmaTecla(direta.tecla, estado.tecla))) return direta
         val encontrado = posicionadas.indexOfFirst { it.tecla == estado.tecla }
-        if (encontrado < 0) return null
-        estado.indiceDaTecla = encontrado
-        return posicionadas[encontrado]
+        if (encontrado >= 0) {
+            estado.indiceDaTecla = encontrado
+            return posicionadas[encontrado]
+        }
+        val porAcao = posicionadas.indexOfFirst { mesmaTecla(it.tecla, estado.tecla) }
+        if (porAcao < 0) return null
+        estado.indiceDaTecla = porAcao
+        return posicionadas[porAcao]
     }
+
+    /**
+     * Duas definições que são a mesma tecla para efeito do gesto: mesma ação e mesmo estilo.
+     *
+     * O que fica de fora é decoração — [DefinicaoDeTecla.peso], ícone, rótulo — porque o rótulo muda
+     * com o shift (`a`/`A`) e o `⌫` muda de peso entre layouts. Se a ação mudou, a tecla mudou de
+     * verdade e o gesto não vale mais.
+     */
+    private fun mesmaTecla(a: DefinicaoDeTecla, b: DefinicaoDeTecla): Boolean =
+        a.acao == b.acao && a.estilo == b.estilo
 
     /**
      * Verdadeiro quando o ponto ainda pertence à tecla para efeito do gesto: dentro dela ou na folga

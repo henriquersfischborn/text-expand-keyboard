@@ -11,6 +11,11 @@ import com.expansor.keyboard.core.model.Idioma
  * uma comparação simples de campos (nenhuma alocação de chave); o pequeno mapa por trás dele
  * cobre o caso do backspace.
  *
+ * A chave precisa conter **tudo** o que muda a resposta. Duas coisas além da palavra digitada
+ * mudam: o contexto da regra de ambiguidade (`ele e` -> `é`) e a palavra que veio antes, que decide
+ * a continuação de frase (`oi b` -> `bom`). Deixar a segunda de fora fazia a mesma palavra digitada
+ * depois de outra receber as pastilhas calculadas para a frase anterior.
+ *
  * Não é seguro para threads: só a thread do IME o consulta.
  */
 internal class CacheDeSugestoes(private val capacidade: Int = 8) {
@@ -21,7 +26,9 @@ internal class CacheDeSugestoes(private val capacidade: Int = 8) {
         val limite: Int,
         val bilingue: Boolean,
         /** Chave do antecessor da regra de ambiguidade (ver [CorretorDeAmbiguidade]); "" quando não é usada. */
-        val contexto: String
+        val contexto: String,
+        /** Palavra imediatamente antes da que está sendo digitada; "" no início do campo. */
+        val anterior: String
     )
 
     private var ultimaChave: Chave? = null
@@ -37,15 +44,18 @@ internal class CacheDeSugestoes(private val capacidade: Int = 8) {
         idioma: Idioma,
         limite: Int,
         bilingue: Boolean,
-        contexto: String = ""
+        contexto: String = "",
+        anterior: String = ""
     ): List<Sugestao>? {
-        val anterior = ultimaChave
-        if (anterior != null && anterior.palavra == palavra && anterior.idioma == idioma &&
-            anterior.limite == limite && anterior.bilingue == bilingue && anterior.contexto == contexto
+        val chaveAnteriorGravada = ultimaChave
+        if (chaveAnteriorGravada != null && chaveAnteriorGravada.palavra == palavra &&
+            chaveAnteriorGravada.idioma == idioma && chaveAnteriorGravada.limite == limite &&
+            chaveAnteriorGravada.bilingue == bilingue && chaveAnteriorGravada.contexto == contexto &&
+            chaveAnteriorGravada.anterior == anterior
         ) {
             return ultimoResultado
         }
-        val chave = Chave(palavra, idioma, limite, bilingue, contexto)
+        val chave = Chave(palavra, idioma, limite, bilingue, contexto, anterior)
         val encontrado = mapa[chave] ?: return null
         ultimaChave = chave
         ultimoResultado = encontrado
@@ -58,9 +68,10 @@ internal class CacheDeSugestoes(private val capacidade: Int = 8) {
         limite: Int,
         bilingue: Boolean,
         resultado: List<Sugestao>,
-        contexto: String = ""
+        contexto: String = "",
+        anterior: String = ""
     ) {
-        val chave = Chave(palavra, idioma, limite, bilingue, contexto)
+        val chave = Chave(palavra, idioma, limite, bilingue, contexto, anterior)
         ultimaChave = chave
         ultimoResultado = resultado
         mapa[chave] = resultado

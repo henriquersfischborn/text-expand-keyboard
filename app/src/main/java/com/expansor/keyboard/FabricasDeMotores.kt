@@ -1,6 +1,7 @@
 package com.expansor.keyboard
 
 import android.content.Context
+import com.expansor.keyboard.core.lang.ModeloDeFrasesPessoais
 import com.expansor.keyboard.core.lang.ProvedorDeLexico
 import com.expansor.keyboard.core.store.RepositorioDeDicionarioPessoal
 import com.expansor.keyboard.core.suggest.MotorDeAutocorrecao
@@ -17,12 +18,19 @@ import com.expansor.keyboard.core.suggest.ProvedorDeSugestoesDoMotor
  * livre de detalhes de framework e torna os motores trivialmente substituíveis nos testes.
  */
 object FabricaDeProvedorDeSugestoes {
+    /**
+     * @param frasesPessoais o modelo de frases do usuário, ou null quando o aprendizado está
+     *   desligado — que é como a opção "desligar" chega ao motor: um provedor, e não um valor, para
+     *   que mudar a configuração valha sem reconstruir o teclado.
+     */
     fun criar(
         lexico: ProvedorDeLexico,
-        dicionarioPessoal: RepositorioDeDicionarioPessoal
+        dicionarioPessoal: RepositorioDeDicionarioPessoal,
+        frasesPessoais: () -> ModeloDeFrasesPessoais? = { null }
     ): ProvedorDeSugestoes = ProvedorDeSugestoesDoMotor(
         lexico = { lexico.lexico() },
-        palavrasPessoais = { dicionarioPessoal.palavras.value }
+        palavrasPessoais = { dicionarioPessoal.palavras.value },
+        frasesPessoais = frasesPessoais
     )
 }
 

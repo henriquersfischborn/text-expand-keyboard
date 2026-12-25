@@ -109,6 +109,7 @@ class RepositorioDeConfiguracoes(
             autocorrecaoAtiva = this[KEY_AUTOCORRECT] ?: padrao.autocorrecaoAtiva,
             nivelDeAutocorrecao = NivelDeAutocorrecao.deTextoArmazenado(this[KEY_AUTOCORRECT_LEVEL]),
             aprendizadoDePalavras = this[KEY_USER_LEARNING] ?: padrao.aprendizadoDePalavras,
+            aprenderFrasesPessoais = this[KEY_PERSONAL_PHRASES] ?: padrao.aprenderFrasesPessoais,
             corretorDoSistema = this[KEY_SYSTEM_SPELLCHECK] ?: padrao.corretorDoSistema,
             prefixoDeComando = this[KEY_COMMAND_PREFIX] ?: padrao.prefixoDeComando,
             ativacaoDeComando = AtivacaoDeComando.deTextoArmazenado(this[KEY_COMMAND_ACTIVATION]),
@@ -144,6 +145,7 @@ class RepositorioDeConfiguracoes(
         this[KEY_AUTOCORRECT] = configuracoes.autocorrecaoAtiva
         this[KEY_AUTOCORRECT_LEVEL] = configuracoes.nivelDeAutocorrecao.name
         this[KEY_USER_LEARNING] = configuracoes.aprendizadoDePalavras
+        this[KEY_PERSONAL_PHRASES] = configuracoes.aprenderFrasesPessoais
         this[KEY_SYSTEM_SPELLCHECK] = configuracoes.corretorDoSistema
         this[KEY_COMMAND_PREFIX] = configuracoes.prefixoDeComando
         this[KEY_COMMAND_ACTIVATION] = configuracoes.ativacaoDeComando.name
@@ -178,6 +180,7 @@ class RepositorioDeConfiguracoes(
         val KEY_AUTOCORRECT = booleanPreferencesKey("autocorrect")
         val KEY_AUTOCORRECT_LEVEL = stringPreferencesKey("autocorrect_level")
         val KEY_USER_LEARNING = booleanPreferencesKey("user_learning")
+        val KEY_PERSONAL_PHRASES = booleanPreferencesKey("personal_phrases")
         val KEY_SYSTEM_SPELLCHECK = booleanPreferencesKey("system_spellcheck")
         val KEY_COMMAND_PREFIX = stringPreferencesKey("command_prefix")
         val KEY_COMMAND_ACTIVATION = stringPreferencesKey("command_activation")

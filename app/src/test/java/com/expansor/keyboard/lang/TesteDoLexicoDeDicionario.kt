@@ -211,4 +211,44 @@ class TesteDoLexicoDeDicionario {
         assertTrue(pt.quantidadeDeBigramas > 0)
         assertTrue(en.quantidadeDeBigramas > 0)
     }
+
+    // ---- completude do prefixo ---------------------------------------------------------------
+
+    /**
+     * A pergunta da tecla em andamento: o que começa com o que eu digitei? É o caminho que faltava
+     * e que deixava a faixa vazia no meio de `desculpa`, `ninguém`, `realmente`.
+     */
+    @Test
+    fun `completar devolve as palavras que comecam com o prefixo`() {
+        val completudes = pt.completar("cas", Idioma.PT_BR, 5)
+        assertEquals(listOf("casa", "casas"), completudes)
+        assertTrue("toda completude começa com o prefixo: $completudes", completudes.all { it.startsWith("cas") })
+    }
+
+    @Test
+    fun `completar devolve as mais frequentes primeiro`() {
+        // `casa` (600 mil) precede `casas` (40 mil) no vocabulário de teste.
+        assertEquals(listOf("casa", "casas"), pt.completar("casa", Idioma.PT_BR, 3))
+    }
+
+    @Test
+    fun `completar espelha a caixa digitada`() {
+        assertEquals(listOf("Casa"), pt.completar("Casa", Idioma.PT_BR, 1))
+        // Tudo em maiúsculas é reaplicado pelo motor de sugestões (`FormaDaPalavra.aplicarEm`); aqui
+        // basta que a palavra certa seja encontrada.
+        assertEquals(listOf("Casa"), pt.completar("CASA", Idioma.PT_BR, 1))
+    }
+
+    @Test
+    fun `completar respeita o limite, o idioma e prefixes desconhecidos`() {
+        assertEquals(1, pt.completar("cas", Idioma.PT_BR, 1).size)
+        assertTrue(pt.completar("cas", Idioma.EN, 3).isEmpty())
+        assertTrue(pt.completar("xyzzy", Idioma.PT_BR, 3).isEmpty())
+        assertTrue(pt.completar("", Idioma.PT_BR, 3).isEmpty())
+    }
+
+    @Test
+    fun `completar funciona em ingles`() {
+        assertEquals(listOf("house"), en.completar("hous", Idioma.EN, 3))
+    }
 }

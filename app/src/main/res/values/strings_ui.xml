@@ -171,6 +171,8 @@
     <string name="app_settings_contextual_autocorrect_desc">Usa a palavra anterior para acertar acentos e plurais: \"ele e\" vira \"ele é\", \"ele esta\" vira \"ele está\".</string>
     <string name="app_settings_user_learning">Aprender palavras novas</string>
     <string name="app_settings_user_learning_desc">Lembra palavras que você usa com frequência.</string>
+    <string name="app_settings_personal_phrases">Frases que eu uso</string>
+    <string name="app_settings_personal_phrases_desc">Aprende as sequências de palavras que você escreve (depois de "oi", sugere "bom") e as guarda só neste aparelho.</string>
     <string name="app_settings_system_spellcheck">Corretor do sistema</string>
     <string name="app_settings_system_spellcheck_desc">Usa o corretor ortográfico do Android.</string>
     <string name="app_settings_command_prefix">Prefixo dos comandos</string>
@@ -204,6 +206,11 @@
     <string name="app_dictionary_invalid">Use de 2 a 40 caracteres, sem espaços, com pelo menos uma letra.</string>
     <string name="app_dictionary_removed">Palavra removida</string>
     <string name="app_dictionary_privacy">Estas palavras nunca saem do aparelho e não são sincronizadas.</string>
+    <string name="app_dictionary_phrases_title">Frases aprendidas</string>
+    <string name="app_dictionary_phrases_desc">Pares de palavras que o teclado aprendeu para prever a próxima palavra. Ficam só neste aparelho.</string>
+    <string name="app_dictionary_phrases_count">%1$d pares aprendidos</string>
+    <string name="app_dictionary_phrases_forget">Esquecer</string>
+    <string name="app_dictionary_phrases_forgotten">Frases aprendidas foram apagadas.</string>
 
     <!-- ================================================================ backup -->
     <string name="app_backup_title">Backup</string>

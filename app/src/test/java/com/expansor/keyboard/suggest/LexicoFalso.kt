@@ -66,6 +66,19 @@ class LexicoFalso(
     override fun preverProxima(palavraAnterior: String, idioma: Idioma, limite: Int): List<String> =
         bigramas["${idioma.etiqueta}|${FormaDaPalavra.normalizar(palavraAnterior)}"]?.take(limite) ?: emptyList()
 
+    /** Como a trie real: as palavras que começam com o prefixo, as mais frequentes primeiro. */
+    override fun completar(prefixo: String, idioma: Idioma, limite: Int): List<String> {
+        if (limite <= 0) return emptyList()
+        val tabela = tabelas[idioma] ?: return emptyList()
+        val chave = prefixo.lowercase(Locale.ROOT)
+        if (chave.isEmpty()) return emptyList()
+        return tabela.entries
+            .filter { it.key.startsWith(chave) }
+            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+            .take(limite)
+            .map { it.key }
+    }
+
     override fun contagemDePalavras(): Int = tabelas.values.sumOf { it.size }
 
     override fun ambiguidade(idioma: Idioma): ModeloDeAmbiguidade? = ambiguidades[idioma]

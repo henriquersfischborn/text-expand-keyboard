@@ -163,7 +163,7 @@ object LayoutsDoTeclado {
         listOf(
             DefinicaoDeTecla.funcao(TeclaEspecial.SYMBOLS_PAGE_2, rotulo = "=\\<", peso = P_TECLA_LATERAL)
         ) + listOf('*', '"', '\'', ':', ';', '!', '?').map { simbolo(it) } +
-            listOf(DefinicaoDeTecla.funcao(TeclaEspecial.BACKSPACE, IconeDeTecla.BACKSPACE, peso = P_TECLA_LATERAL)),
+            listOf(DefinicaoDeTecla.funcao(TeclaEspecial.BACKSPACE, IconeDeTecla.BACKSPACE, peso = P_APAGAR)),
         linhaInferiorDeSimbolos(mostrarSetas = false, teclaEnter = teclaEnter)
     )
 
@@ -173,7 +173,7 @@ object LayoutsDoTeclado {
         listOf(
             DefinicaoDeTecla.funcao(TeclaEspecial.SYMBOLS_PAGE_1, rotulo = "?123", peso = P_TECLA_LATERAL)
         ) + listOf('%', '©', '®', '™', '✓', '[', ']').map { simbolo(it) } +
-            listOf(DefinicaoDeTecla.funcao(TeclaEspecial.BACKSPACE, IconeDeTecla.BACKSPACE, peso = P_TECLA_LATERAL)),
+            listOf(DefinicaoDeTecla.funcao(TeclaEspecial.BACKSPACE, IconeDeTecla.BACKSPACE, peso = P_APAGAR)),
         linhaInferiorDeSimbolos(mostrarSetas = true, teclaEnter = teclaEnter)
     )
 
@@ -209,7 +209,7 @@ object LayoutsDoTeclado {
         listOf(
             DefinicaoDeTecla.funcao(TeclaEspecial.SYMBOLS_PAGE_1, rotulo = "=\\<", peso = P_TECLA_LATERAL)
         ) + listOf(',', '.', ':', ';', '!', '?', '_').map { simbolo(it) } +
-            listOf(DefinicaoDeTecla.funcao(TeclaEspecial.BACKSPACE, IconeDeTecla.BACKSPACE, peso = P_TECLA_LATERAL)),
+            listOf(DefinicaoDeTecla.funcao(TeclaEspecial.BACKSPACE, IconeDeTecla.BACKSPACE, peso = P_APAGAR)),
         listOf(
             DefinicaoDeTecla.funcao(TeclaEspecial.ALPHA, rotulo = "ABC", peso = P_MODO_ESQUERDO),
             DefinicaoDeTecla.funcao(TeclaEspecial.CURSOR_LEFT, rotulo = "<", peso = P_VIRGULA),

@@ -42,6 +42,13 @@ class TesteDoMotorDeDigitacao {
         var correcoes = mutableListOf<Pair<String, String>>()
         var identificadorDeAcao: Int = 0
 
+        /** Pares (palavra anterior, palavra confirmada) que o motor avisou — a matéria-prima das frases pessoais. */
+        val palavrasConfirmadas = mutableListOf<Pair<String, String>>()
+
+        override fun palavraConfirmada(anterior: String, palavra: String) {
+            palavrasConfirmadas += anterior to palavra
+        }
+
         override fun sugestoesAtualizadas(itens: List<Sugestao>) {
             sugestoes = itens
         }
@@ -172,6 +179,125 @@ class TesteDoMotorDeDigitacao {
         assertEquals("bom", b.sessao.texto())
     }
 
+    /**
+     * BUG-008 — a palavra em composição é do campo, não do nosso booleano.
+     *
+     * O framework entrega `onUpdateSelection` com um atraso natural em relação às nossas edições;
+     * quando a posição informada divergia da prevista, o motor descartava o buffer **sem** encerrar
+     * a região de composição. A tecla seguinte escrevia o buffer novo por cima da região que o
+     * editor ainda considerava nossa, e as letras já digitadas sumiam — `ca` + `s` chegava ao campo
+     * como `s`. Antes da correção este teste produzia `s` em vez de `cas`.
+     */
+    @Test
+    fun `um informe de selecao atrasado nao engole a palavra em composicao`() {
+        val b = Bancada()
+        b.digitar("ca")
+
+        // O editor informa a posição de um estado anterior (depois do "c"), mas o texto do campo
+        // continua sendo "ca": é eco, não movimento de cursor.
+        b.motor.selecaoAlterada(inicioDaNovaSelecao = 1, inicioDaComposicao = 0, fimDaComposicao = 1)
+        b.digitar("s")
+
+        assertEquals("cas", b.sessao.texto())
+    }
+
+    /**
+     * O mesmo defeito na faixa de sugestões: com o buffer zerado pelo eco, a consulta ia para "a
+     * palavra anterior" ou para a previsão da próxima palavra, e a palavra sendo digitada ficava
+     * sem sugestão nenhuma — o "às vezes o corretor está ligado, às vezes não" no aparelho.
+     */
+    @Test
+    fun `depois de um eco a faixa continua sendo da palavra sendo digitada`() {
+        val b = Bancada()
+        b.digitar("ca")
+        b.motor.selecaoAlterada(inicioDaNovaSelecao = 1, inicioDaComposicao = 0, fimDaComposicao = 1)
+
+        assertEquals(listOf("CA-sug"), b.ouvinte.sugestoes.map { it.texto })
+    }
+
+    /**
+     * Um movimento de cursor de verdade continua descartando a composição — e agora **encerra** a
+     * região, para que o editor não fique com uma composição órfã que a próxima letra sobrescreveria.
+     */
+    @Test
+    fun `um movimento real de cursor encerra a regiao de composicao`() {
+        val b = Bancada("bom ")
+        b.digitar("ca")
+        b.sessao.moverCursorPara(0)
+        b.motor.selecaoAlterada(inicioDaNovaSelecao = 0, inicioDaComposicao = -1, fimDaComposicao = -1)
+        b.digitar("x")
+
+        assertEquals("xbom ca", b.sessao.texto())
+        // A região de composição que sobrou é só a da letra nova, encostada no cursor: a palavra
+        // anterior deixou de ser nossa.
+        assertEquals(0, b.sessao.inicioDaComposicao)
+        assertEquals(1, b.sessao.fimDaComposicao)
+    }
+
+    /**
+     * O editor que confirma a palavra por conta própria (WebView, alguns campos Compose) deixa de
+     * reconhecer a região de composição. Escrever o buffer ali **insere** em vez de substituir, e a
+     * palavra aparecia duas vezes (`casacasa`). O motor reancora a região antes da letra seguinte.
+     */
+    @Test
+    fun `um editor que confirma a composicao sozinho nao duplica a palavra`() {
+        val b = Bancada()
+        b.digitar("ca")
+        // O editor commitou a palavra (a região de composição sumiu) sem mover o cursor.
+        b.sessao.encerrarComposicao()
+        b.digitar("s")
+
+        assertEquals("cas", b.sessao.texto())
+    }
+
+    /**
+     * O motor avisa, a cada palavra confirmada, qual veio antes dela. É a matéria-prima do modelo de
+     * frases pessoais (`oi` -> `bom`) e o único caminho pelo qual o teclado aprende a forma de
+     * escrever do dono. A primeira palavra da frase não tem par e é avisada com anterior vazio.
+     */
+    @Test
+    fun `confirmar uma palavra avisa qual veio antes dela`() {
+        val b = Bancada()
+        b.digitar("oi")
+        b.motor.espacoPressionado()
+        b.digitar("bom")
+        b.motor.espacoPressionado()
+        b.digitar("dia")
+        b.motor.pontuacaoDigitada('.')
+
+        assertEquals(
+            listOf("" to "oi", "oi" to "bom", "bom" to "dia"),
+            b.ouvinte.palavrasConfirmadas
+        )
+    }
+
+    @Test
+    fun `aceitar uma previsao tambem ensina a frase`() {
+        val b = Bancada("oi ")
+        b.motor.aplicarSugestao(
+            Sugestao("bom", TipoDeSugestao.PROXIMA_PALAVRA)
+        )
+
+        assertEquals(listOf("oi" to "bom"), b.ouvinte.palavrasConfirmadas)
+    }
+
+    /**
+     * BUG-066 — reiniciar a entrada (o que a plataforma faz depois de girar o aparelho, mudar o
+     * tamanho da fonte ou quando o app chama `restartInput`) esquecia o buffer local **sem**
+     * encerrar a região de composição: a primeira letra da palavra nova a substituía, e `ab` + `c`
+     * chegava ao campo como `c`.
+     */
+    @Test
+    fun `reiniciar a entrada nao deixa a composicao antiga viva`() {
+        val b = Bancada()
+        b.digitar("ab")
+
+        b.motor.iniciarEntrada(PerfilDoCampo.PADRAO)
+        b.digitar("c")
+
+        assertEquals("abc", b.sessao.texto())
+    }
+
     @Test
     fun `capitalizacao automatica depois de uma frase`() {
         val b = Bancada("Oi. ", configuracoes = Configuracoes(capitalizacaoAutomatica = true))
@@ -274,6 +400,54 @@ class TesteDoMotorDeDigitacao {
         val b = Bancada("bom dia ")
         b.motor.apagarPalavra()
         assertEquals("bom ", b.sessao.texto())
+    }
+
+    /**
+     * O cache de contexto envelhece entre a última notificação de seleção e o toque. A guarda contra
+     * apagar duas vezes (BUG-061) comparava o campo com esse cache e, quando o editor também não
+     * suporta o apagamento por ponto de código, a comparação dava "já apagou" — e a tecla não
+     * apagava nada. Era um caminho real para "o apagar às vezes não clica".
+     */
+    @Test
+    fun `apagar apaga mesmo quando o contexto em cache esta velho`() {
+        val b = Bancada("abc")
+        // O campo muda por fora do motor (outro app, um eco atrasado) sem notificar seleção: o cache
+        // continua terminando em "c" enquanto o campo termina em "d".
+        b.sessao.buffer.setLength(0)
+        b.sessao.buffer.append("abd")
+        b.sessao.cursor = 3
+        b.sessao.fimDaSelecao = 3
+        b.sessao.pontosDeCodigoSuportados = false
+
+        b.motor.apagarPressionado()
+
+        assertEquals("ab", b.sessao.buffer.toString())
+    }
+
+    /**
+     * O editor que recusa `deleteSurroundingText` **e** `deleteSurroundingTextInCodePoints` sem
+     * apagar nada (WebView, alguns campos Compose). Antes o toque no `⌫` terminava em nada: nenhum
+     * caractere saía e o resultado da tentativa nem era consultado.
+     */
+    @Test
+    fun `apagar cai no evento de tecla quando o editor recusa as duas vias`() {
+        val b = Bancada("abc")
+        b.sessao.recusaApagarAoRedor = true
+
+        b.motor.apagarPressionado()
+
+        assertEquals("ab", b.sessao.buffer.toString())
+        assertEquals(listOf(MotorDeDigitacao.CODIGO_DA_TECLA_APAGAR), b.sessao.eventosDeTeclaEnviados)
+    }
+
+    @Test
+    fun `apagar palavra cai no evento de tecla quando o editor recusa as duas vias`() {
+        val b = Bancada("bom dia")
+        b.sessao.recusaApagarAoRedor = true
+
+        b.motor.apagarPalavra()
+
+        assertEquals("bom ", b.sessao.buffer.toString())
     }
 
     /**
